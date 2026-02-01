@@ -27,8 +27,8 @@ scenarios.py - 使用场景配置模块
 SCENARIOS = {
     # ===== 低功耗场景 =====
     
+    # 待机：最低功耗状态
     'Idle': {
-        """待机：最低功耗状态"""
         'cpu_load': 0.02,
         'brightness': 0.0,
         'pixel_ratio': 0.0,
@@ -39,8 +39,8 @@ SCENARIOS = {
         'audio': False
     },
     
+    # 夜间阅读：黑暗模式，低功耗
     'Reading_Dark': {
-        """夜间阅读：黑暗模式，低功耗"""
         'cpu_load': 0.1,
         'brightness': 0.3,
         'pixel_ratio': 0.2,  # 黑暗模式省电
@@ -53,8 +53,8 @@ SCENARIOS = {
     
     # ===== 中等功耗场景 =====
     
+    # 社交/浏览：中等功耗
     'Social_Browsing': {
-        """社交/浏览：中等功耗"""
         'cpu_load': 0.25,
         'brightness': 0.5,
         'pixel_ratio': 0.6,
@@ -65,8 +65,8 @@ SCENARIOS = {
         'audio': False
     },
     
+    # 通话：网络+音频
     'Call_Active': {
-        """通话：网络+音频"""
         'cpu_load': 0.15,
         'brightness': 0.3,
         'pixel_ratio': 0.5,
@@ -78,8 +78,8 @@ SCENARIOS = {
         'call_active': True
     },
     
+    # 视频流媒体：解码+屏幕
     'Video_Streaming': {
-        """视频流媒体：解码+屏幕"""
         'cpu_load': 0.35,
         'brightness': 0.6,
         'pixel_ratio': 0.85,
@@ -92,8 +92,8 @@ SCENARIOS = {
     
     # ===== 高功耗场景 =====
     
+    # 游戏：高CPU，发热严重 → 触发漏电增加
     'Gaming_Heavy': {
-        """游戏：高CPU，发热严重 → 触发漏电增加"""
         'cpu_load': 0.9,
         'brightness': 0.8,
         'pixel_ratio': 0.9,
@@ -104,8 +104,8 @@ SCENARIOS = {
         'audio': True
     },
     
+    # 户外导航：高亮，GPS，信号可能不好
     'Navigation_Outdoor': {
-        """户外导航：高亮，GPS，信号可能不好"""
         'cpu_load': 0.4,
         'brightness': 1.0,
         'pixel_ratio': 0.7,
@@ -118,8 +118,8 @@ SCENARIOS = {
     
     # ===== 特殊场景 =====
     
+    # 弱网视频流：信号差导致功耗激增
     'Video_WeakSignal': {
-        """弱网视频流：信号差导致功耗激增"""
         'cpu_load': 0.3,
         'brightness': 0.6,
         'pixel_ratio': 0.9,

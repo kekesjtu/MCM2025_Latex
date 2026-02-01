@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2025.8.3)  1 FEB 2026 15:38
+This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2025.8.3)  1 FEB 2026 17:32
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -941,6 +941,12 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 [8]
 File: figures/circuit.png Graphic file (type bmp)
 <figures/circuit.png>
+File: figures/Fig1_System_Dynamics.png Graphic file (type bmp)
+<figures/Fig1_System_Dynamics.png>
+
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
 
 
 
@@ -960,10 +966,6 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
 
 [10]
-
-LaTeX Warning: `h' float specifier changed to `ht'.
-
-
 
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
@@ -991,16 +993,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
 
 [13]
-
-
-Package fancyhdr Warning: \headheight is too small (12.0pt): 
-(fancyhdr)                Make it at least 14.49998pt, for example:
-(fancyhdr)                \setlength{\headheight}{14.49998pt}.
-(fancyhdr)                You might also make \topmargin smaller:
-(fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
-
-[14]
-Overfull \hbox (10.03214pt too wide) in paragraph at lines 457--458
+Overfull \hbox (10.03214pt too wide) in paragraph at lines 403--404
 []\TU/TeXGyreTermesX(0)/b/n/12 Extensibility\TU/TeXGyreTermesX(0)/m/n/12 : The framework readily accommodates new components or hardware-specific
  []
 
@@ -1013,9 +1006,18 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                You might also make \topmargin smaller:
 (fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
 
+[14]
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 14.49998pt, for example:
+(fancyhdr)                \setlength{\headheight}{14.49998pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
+
 [15]
-File: figures/Fig2_TTE_Drivers.png Graphic file (type bmp)
-<figures/Fig2_TTE_Drivers.png>
+File: output/Fig2_TTE_Drivers.png Graphic file (type bmp)
+<output/Fig2_TTE_Drivers.png>
 
 
 LaTeX Warning: `h' float specifier changed to `ht'.
@@ -1033,6 +1035,11 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
 
 [16]
+LaTeX Font Info:    Font shape `TU/TeXGyreTermesX(0)/b/n' will be
+(Font)              scaled to size 8.0pt on input line 547.
+LaTeX Font Info:    Font shape `TU/TeXGyreTermesX(0)/b/n' will be
+(Font)              scaled to size 6.0pt on input line 547.
+
 
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
@@ -1042,13 +1049,14 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
 
 [17]
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesX(0)/b/n' will be
-(Font)              scaled to size 8.0pt on input line 601.
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesX(0)/b/n' will be
-(Font)              scaled to size 6.0pt on input line 601.
 File: figures/Fig7_Transition_Matrix.png Graphic file (type bmp)
 <figures/Fig7_Transition_Matrix.png>
 
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+File: figures/Fig5_Markov_Simulation.png Graphic file (type bmp)
+<figures/Fig5_Markov_Simulation.png>
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
@@ -1078,13 +1086,6 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
 
 [19]
-File: figures/Analysis_CycleLife.png Graphic file (type bmp)
-<figures/Analysis_CycleLife.png>
-
-
-LaTeX Warning: `h' float specifier changed to `ht'.
-
-
 
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
@@ -1103,9 +1104,44 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
 
 [21]
-Overfull \hbox (1.23613pt too wide) in paragraph at lines 718--719
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 14.49998pt, for example:
+(fancyhdr)                \setlength{\headheight}{14.49998pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
+
+[22]
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 14.49998pt, for example:
+(fancyhdr)                \setlength{\headheight}{14.49998pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
+
+[23]
+File: figures/Analysis_CycleLife.png Graphic file (type bmp)
+<figures/Analysis_CycleLife.png>
+
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 14.49998pt, for example:
+(fancyhdr)                \setlength{\headheight}{14.49998pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
+
+[24]
+Overfull \hbox (1.23613pt too wide) in paragraph at lines 805--806
 []\TU/TeXGyreTermesX(0)/b/n/12 Component-Level Power Decomposition\TU/TeXGyreTermesX(0)/m/n/12 : The power model decomposes total consump-
  []
+
+File: figures/Fig9_MC_Comparison.png Graphic file (type bmp)
+<figures/Fig9_MC_Comparison.png>
+
+LaTeX Warning: `h' float specifier changed to `ht'.
 
 
 
@@ -1116,7 +1152,16 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                You might also make \topmargin smaller:
 (fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
 
-[22]
+[25]
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 14.49998pt, for example:
+(fancyhdr)                \setlength{\headheight}{14.49998pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
+
+[26]
 Missing character: There is no 基 (U+57FA) in font [TeXGyreTermesX-Regular.otf]/OT:script=latn;language=dflt;-ss05;+tnum;+lnum;mapping=tex-text;!
 Missing character: There is no 于 (U+4E8E) in font [TeXGyreTermesX-Regular.otf]/OT:script=latn;language=dflt;-ss05;+tnum;+lnum;mapping=tex-text;!
 Missing character: There is no 等 (U+7B49) in font [TeXGyreTermesX-Regular.otf]/OT:script=latn;language=dflt;-ss05;+tnum;+lnum;mapping=tex-text;!
@@ -1167,11 +1212,11 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                You might also make \topmargin smaller:
 (fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
 
-[23]
+[27]
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesX(0)/m/n' will be
-(Font)              scaled to size 24.88pt on input line 747.
+(Font)              scaled to size 24.88pt on input line 841.
 
-Underfull \hbox (badness 10000) in paragraph at lines 751--752
+Underfull \hbox (badness 10000) in paragraph at lines 845--846
 
  []
 
@@ -1184,27 +1229,37 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                You might also make \topmargin smaller:
 (fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
 
-[24]
+[28]
 \c@lastpage=\count345
 
 
-[25] 
+[29] 
 enddocument/afterlastpage (AED): lastpage setting LastPage.
 (./mcmthesis-demo.aux)
  ***********
 LaTeX2e <2024-11-01> patch level 2
 L3 programming layer <2020/03/25>
  ***********
-Package rerunfilecheck Info: File `mcmthesis-demo.out' has not changed.
-(rerunfilecheck)             Checksum: E15BBE16D9D6D3B7629E01FD12D3C6CB;6316.
+
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
+
+Package rerunfilecheck Warning: File `mcmthesis-demo.out' has changed.
+(rerunfilecheck)                Rerun to get outlines right
+(rerunfilecheck)                or use package `bookmark'.
+
+Package rerunfilecheck Info: Checksums for `mcmthesis-demo.out':
+(rerunfilecheck)             Before: 4FA480C5D7812F3D033E6E196057553A;7288
+(rerunfilecheck)             After:  B364386D131A41A5691F2615D4B1D3E8;6996.
  ) 
 Here is how much of TeX's memory you used:
- 17680 strings out of 473832
- 327958 string characters out of 5733159
- 905716 words of memory out of 5000000
- 40384 multiletter control sequences out of 15000+600000
+ 17712 strings out of 473832
+ 329023 string characters out of 5733159
+ 906868 words of memory out of 5000000
+ 40412 multiletter control sequences out of 15000+600000
  571304 words of font info for 97 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 87i,14n,96p,919b,415s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 87i,14n,96p,919b,442s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on mcmthesis-demo.pdf (25 pages).
+Output written on mcmthesis-demo.pdf (29 pages).

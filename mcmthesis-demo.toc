@@ -11,51 +11,59 @@
 \contentsline {subsubsection}{\numberline {5.1.2}SOC Dynamics Equation}{9}{subsubsection.5.1.2}%
 \contentsline {subsubsection}{\numberline {5.1.3}Thermal Balance Equation}{10}{subsubsection.5.1.3}%
 \contentsline {subsection}{\numberline {5.2}Parameter Functions}{10}{subsection.5.2}%
-\contentsline {subsubsection}{\numberline {5.2.1}Open-Circuit Voltage Function}{10}{subsubsection.5.2.1}%
-\contentsline {subsubsection}{\numberline {5.2.2}Internal Resistance Model}{10}{subsubsection.5.2.2}%
-\contentsline {subsubsection}{\numberline {5.2.3}Temperature-Dependent Coulombic Efficiency}{11}{subsubsection.5.2.3}%
-\contentsline {subsection}{\numberline {5.3}Parameter Summary}{11}{subsection.5.3}%
-\contentsline {subsection}{\numberline {5.4}Termination Conditions}{11}{subsection.5.4}%
-\contentsline {subsubsection}{\numberline {5.4.1}Single Discharge Cycle Termination}{11}{subsubsection.5.4.1}%
-\contentsline {subsubsection}{\numberline {5.4.2}Battery End-of-Life (EOL) Termination}{12}{subsubsection.5.4.2}%
-\contentsline {section}{\numberline {6}Sub-model II: State of Health Dynamics Model}{12}{section.6}%
+\contentsline {subsubsection}{\numberline {5.2.1}Open-Circuit Voltage Function}{11}{subsubsection.5.2.1}%
+\contentsline {subsubsection}{\numberline {5.2.2}Internal Resistance Model}{11}{subsubsection.5.2.2}%
+\contentsline {subsubsection}{\numberline {5.2.3}Temperature-Dependent Coulombic Efficiency}{12}{subsubsection.5.2.3}%
+\contentsline {subsection}{\numberline {5.3}Termination Conditions}{12}{subsection.5.3}%
+\contentsline {subsubsection}{\numberline {5.3.1}Single Discharge Cycle Termination}{12}{subsubsection.5.3.1}%
+\contentsline {subsubsection}{\numberline {5.3.2}Battery End-of-Life (EOL) Termination}{12}{subsubsection.5.3.2}%
+\contentsline {section}{\numberline {6}Sub-model II: State of Health Dynamics Model}{13}{section.6}%
 \contentsline {subsection}{\numberline {6.1}Relationship Between Capacity Loss and SOH}{13}{subsection.6.1}%
 \contentsline {subsection}{\numberline {6.2}Model Parameters}{13}{subsection.6.2}%
 \contentsline {subsubsection}{\numberline {6.2.1}Power-Law Factor $\gamma $}{13}{subsubsection.6.2.1}%
 \contentsline {subsubsection}{\numberline {6.2.2}Activation Energy $E_a$}{13}{subsubsection.6.2.2}%
 \contentsline {subsubsection}{\numberline {6.2.3}Rate Constant Calibration}{14}{subsubsection.6.2.3}%
 \contentsline {subsubsection}{\numberline {6.2.4}Calendar Aging Term}{14}{subsubsection.6.2.4}%
-\contentsline {subsection}{\numberline {6.3}Parameter Summary}{14}{subsection.6.3}%
 \contentsline {section}{\numberline {7}Sub-model III: Power Consumption Model}{14}{section.7}%
-\contentsline {subsection}{\numberline {7.1}Modeling Framework and Rationale}{15}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.1}Modeling Framework and Rationale}{14}{subsection.7.1}%
 \contentsline {subsection}{\numberline {7.2}Component Power Models}{15}{subsection.7.2}%
 \contentsline {subsubsection}{\numberline {7.2.1}SoC (CPU/GPU) Power Model}{15}{subsubsection.7.2.1}%
 \contentsline {subsubsection}{\numberline {7.2.2}Dynamic Power}{15}{subsubsection.7.2.2}%
 \contentsline {subsubsection}{\numberline {7.2.3}Temperature-Dependent Leakage Power}{15}{subsubsection.7.2.3}%
-\contentsline {subsubsection}{\numberline {7.2.4}Thermal Throttling Mechanism}{16}{subsubsection.7.2.4}%
+\contentsline {subsubsection}{\numberline {7.2.4}Thermal Throttling Mechanism}{15}{subsubsection.7.2.4}%
 \contentsline {subsubsection}{\numberline {7.2.5}Display Screen Power Model}{16}{subsubsection.7.2.5}%
 \contentsline {subsubsection}{\numberline {7.2.6}Network Module Power Model}{16}{subsubsection.7.2.6}%
 \contentsline {subsection}{\numberline {7.3}Parameter Summary}{16}{subsection.7.3}%
-\contentsline {subsection}{\numberline {7.4}Markov Chain User Behavior Model}{17}{subsection.7.4}%
-\contentsline {subsubsection}{\numberline {7.4.1}Motivation for Stochastic Behavior Modeling}{17}{subsubsection.7.4.1}%
-\contentsline {subsubsection}{\numberline {7.4.2}State Space Design}{18}{subsubsection.7.4.2}%
+\contentsline {subsection}{\numberline {7.4}Markov Chain User Behavior Model}{16}{subsection.7.4}%
+\contentsline {subsubsection}{\numberline {7.4.1}Motivation for Stochastic Behavior Modeling}{16}{subsubsection.7.4.1}%
+\contentsline {subsubsection}{\numberline {7.4.2}State Space Design}{17}{subsubsection.7.4.2}%
 \contentsline {subsubsection}{\numberline {7.4.3}State Transition Probability Matrix}{18}{subsubsection.7.4.3}%
 \contentsline {subsubsection}{\numberline {7.4.4}State Duration Modeling}{18}{subsubsection.7.4.4}%
 \contentsline {subsubsection}{\numberline {7.4.5}User Profile Differentiation}{19}{subsubsection.7.4.5}%
 \contentsline {subsubsection}{\numberline {7.4.6}Time-Varying Extension}{19}{subsubsection.7.4.6}%
 \contentsline {subsubsection}{\numberline {7.4.7}Coupling with Battery Model}{20}{subsubsection.7.4.7}%
-\contentsline {section}{\numberline {8}Correction and Contrast of Sub-Models}{20}{section.8}%
-\contentsline {subsection}{\numberline {8.1}Correction with Evaporation Heat Transfer}{20}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}Contrast of Two Sub-Models}{20}{subsection.8.2}%
-\contentsline {section}{\numberline {9}Model Analysis and Sensitivity Analysis}{20}{section.9}%
-\contentsline {subsection}{\numberline {9.1}The Influence of Different Bathtubs}{20}{subsection.9.1}%
-\contentsline {subsubsection}{\numberline {9.1.1}Different Volumes of Bathtubs}{20}{subsubsection.9.1.1}%
-\contentsline {subsection}{\numberline {9.2}Impact of Usage Patterns and Temperature on Battery Lifespan}{20}{subsection.9.2}%
-\contentsline {section}{\numberline {10}Strength and Weakness}{21}{section.10}%
-\contentsline {subsection}{\numberline {10.1}Strengths}{21}{subsection.10.1}%
-\contentsline {subsection}{\numberline {10.2}Weaknesses}{22}{subsection.10.2}%
-\contentsline {section}{\numberline {11}Further Discussion}{22}{section.11}%
-\contentsline {section}{Reference}{23}{section*.1}%
-\contentsline {section}{Appendices}{24}{section*.2}%
-\contentsline {section}{Appendix \numberline {A}First appendix}{24}{appendix.1.A}%
-\contentsline {section}{Appendix \numberline {B}Second appendix}{24}{appendix.1.B}%
+\contentsline {section}{\numberline {8}Correction and Contrast of Sub-Models}{21}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Correction with Evaporation Heat Transfer}{21}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Contrast of Two Sub-Models}{21}{subsection.8.2}%
+\contentsline {section}{\numberline {9}Model Analysis and Sensitivity Analysis}{21}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Sensitivity Analysis Framework}{21}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Initial SOC Sensitivity Analysis}{21}{subsection.9.2}%
+\contentsline {subsubsection}{\numberline {9.2.1}Experimental Design}{21}{subsubsection.9.2.1}%
+\contentsline {subsubsection}{\numberline {9.2.2}Expected Results and Analysis}{22}{subsubsection.9.2.2}%
+\contentsline {subsection}{\numberline {9.3}Initial Temperature Sensitivity Analysis}{22}{subsection.9.3}%
+\contentsline {subsubsection}{\numberline {9.3.1}Experimental Design}{22}{subsubsection.9.3.1}%
+\contentsline {subsubsection}{\numberline {9.3.2}Expected Results and Analysis}{22}{subsubsection.9.3.2}%
+\contentsline {subsection}{\numberline {9.4}User Strategy Sensitivity Analysis}{23}{subsection.9.4}%
+\contentsline {subsubsection}{\numberline {9.4.1}User Profile Parameterization}{23}{subsubsection.9.4.1}%
+\contentsline {subsubsection}{\numberline {9.4.2}Metrics of Interest}{23}{subsubsection.9.4.2}%
+\contentsline {subsubsection}{\numberline {9.4.3}Expected Results and Analysis}{23}{subsubsection.9.4.3}%
+\contentsline {subsection}{\numberline {9.5}Cross-Sensitivity and Interaction Effects}{24}{subsection.9.5}%
+\contentsline {subsection}{\numberline {9.6}Impact of Usage Patterns and Temperature on Battery Lifespan}{24}{subsection.9.6}%
+\contentsline {section}{\numberline {10}Strength and Weakness}{25}{section.10}%
+\contentsline {subsection}{\numberline {10.1}Strengths}{25}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}Weaknesses}{25}{subsection.10.2}%
+\contentsline {section}{\numberline {11}Further Discussion}{26}{section.11}%
+\contentsline {section}{Reference}{27}{section*.1}%
+\contentsline {section}{Appendices}{28}{section*.2}%
+\contentsline {section}{Appendix \numberline {A}First appendix}{28}{appendix.1.A}%
+\contentsline {section}{Appendix \numberline {B}Second appendix}{28}{appendix.1.B}%

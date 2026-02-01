@@ -246,6 +246,13 @@ I(t) = \frac{V_{oc}(SOC) - \sqrt{V_{oc}^2(SOC) - 4 R_{\text{int}} P(t)}}{2 R_{\t
 \label{fig:circuit}
 \end{figure}
 
+\begin{figure}[h] 
+\centering
+\includegraphics[width=14cm]{figures/Fig1_System_Dynamics.png}
+\caption{Continuous-time model dynamics under gaming scenario. (A) SOC exhibits monotonic decay; (B) Terminal voltage follows nonlinear OCV-SOC relationship with cut-off threshold; (C) Battery temperature rises due to Joule heating and stabilizes via convective cooling; (D) Power draw demonstrates thermal feedback coupling.} 
+\label{fig:system_dynamics}
+\end{figure}
+
 This explicit expression for the discharge current eliminates the terminal voltage $V(t)$ and depends only on the open-circuit voltage $V_{oc}$, internal resistance $R_{\text{int}}$, and power demand $P(t)$. The discriminant $V_{oc}^2 - 4 R_{\text{int}} P$ must be non-negative for a real solution to exist; when the discriminant becomes negative, the power demand exceeds the battery's maximum deliverable power, constituting a termination condition. This formulation captures the characteristic behavior that as the battery depletes (lower $V_{oc}$) or ages (higher $R_{\text{int}}$), a higher current is required to sustain constant power consumption.
 
 \subsubsection{SOC Dynamics Equation}
@@ -260,7 +267,7 @@ The thermal dynamics of the battery are modeled using a lumped-parameter approac
 \begin{equation} \label{eq:thermal}
 m c_p \frac{dT}{dt} = I^2(t) \cdot R_{\text{int}} - hA(T - T_{\text{amb}})
 \end{equation}
-The left-hand side represents the rate of thermal energy accumulation in the battery with mass $m$ and specific heat capacity $c_p$. On the right-hand side, the term $I^2(t) \cdot R_{\text{int}}$ quantifies the irreversible Joule heating due to ohmic losses, while $hA(T - T_{\text{amb}})$ describes the convective heat dissipation to the ambient environment following Newton's law of cooling.
+The left-hand side represents the rate of thermal energy accumulation in the battery with mass $m$ and specific heat capacity $c_p$. On the right-hand side, the term $I^2(t) \cdot R_{\text{int}}$ quantifies the irreversible Joule heating due to ohmic losses, while $hA(T - T_{\text{amb}})$ describes the convective heat dissipation to the ambient environment following Newton's law of cooling. For a typical smartphone battery, we use $m c_p = 70$ J/K, $hA = 0.05$ W/K, and $T_{\text{amb}} = 298.15$ K.
 
 \subsection{Parameter Functions}
 Since we adopt an explicit numerical integration approach rather than iterative state estimation algorithms, all model parameters must be computed explicitly at each time step. The key parameter dependencies are formalized below.
@@ -270,7 +277,7 @@ The open-circuit voltage $V_{oc}$ exhibits a nonlinear dependence on the state o
 \begin{equation} \label{eq:ocv}
 V_{oc}(SOC) = K_0 \cdot e^{-K_1 \cdot SOC} + K_2 + K_3 \cdot SOC + K_4 \cdot SOC^2 + K_5 \cdot SOC^3
 \end{equation}
-where the exponential term models the steep voltage drop (``toe'' region) as $SOC \to 0$, while the polynomial terms capture the linear operating region and saturation near full charge \cite{2}.
+where the exponential term models the steep voltage drop (``toe'' region) as $SOC \to 0$, while the polynomial terms capture the linear operating region and saturation near full charge \cite{2}. We adopt the Chen \& Rincon-Mora empirical parameters: $K_0 = -1.031$ V, $K_1 = 35$, $K_2 = 3.685$ V, $K_3 = 0.2156$ V, $K_4 = -0.1178$ V, $K_5 = 0.3201$ V.
 %An Accurate Electrical Battery Model Capable of Predicting Runtime and I–V Performance
 
 \subsubsection{Internal Resistance Model}
@@ -290,7 +297,7 @@ The temperature factor $\varphi(T)$ follows the Arrhenius relationship, reflecti
 \begin{equation} \label{eq:arrhenius}
 \varphi(T) = \exp \left[ \frac{E_a}{R_g} \left( \frac{1}{T} - \frac{1}{T_{ref}} \right) \right]
 \end{equation}
-This formulation is rooted in the Arrhenius equation from chemical kinetics, which describes how reaction rates depend on temperature. In the context of batteries, ionic conductivity in the electrolyte and charge transfer at electrode interfaces are thermally-activated processes. The activation energy $E_a$ represents the energy barrier for ion migration, and the ratio $\frac{E_a}{R_g} \approx 3000 \sim 5000$ K for typical lithium-ion batteries is consistent with experimentally measured values in electrochemical literature.
+This formulation is rooted in the Arrhenius equation from chemical kinetics, which describes how reaction rates depend on temperature. In the context of batteries, ionic conductivity in the electrolyte and charge transfer at electrode interfaces are thermally-activated processes. The activation energy $E_a$ represents the energy barrier for ion migration, and the ratio $\frac{E_a}{R_g} \approx 3000 \sim 5000$ K for typical lithium-ion batteries is consistent with experimentally measured values in electrochemical literature. For our model, we adopt $R_0 = 0.05$ $\Omega$, $E_a = 0.35$ eV, and $T_{ref} = 298.15$ K.
 
 The SOC factor $f(SOC)$ captures the rapid increase in internal resistance at low states of charge:
 \begin{equation} \label{eq:soc_factor}
@@ -309,42 +316,6 @@ The charge/discharge efficiency $\eta(T)$ decreases at low temperatures due to i
 \end{cases}
 \end{equation}
 This piecewise-linear model is a first-order Taylor expansion of the efficiency around the reference temperature. At temperatures below $T_{ref}$, the increased electrolyte viscosity and sluggish electrode kinetics reduce the accessible capacity. The coefficient $\alpha_c \approx 0.008 \sim 0.01$ K$^{-1}$ implies approximately 8--10\% capacity reduction per 10 K temperature drop, which aligns with empirical observations in cold-weather battery performance studies.
-
-\subsection{Parameter Summary}
-Table~\ref{tab:params_submodel1} summarizes the numerical values of all parameters used in the Equivalent Circuit Model. These values are estimated based on typical lithium-ion battery characteristics reported in the literature and calibrated for smartphone-class cells.
-
-\begin{table}[h]
-\centering
-\caption{Parameter values for Equivalent Circuit Model}
-\label{tab:params_submodel1}
-\begin{tabular}{lccc}
-\toprule
-\textbf{Parameter} & \textbf{Description} & \textbf{Value} & \textbf{Unit} \\
-\midrule
-\multicolumn{4}{l}{\textit{Battery Capacity}} \\
-$C_{\text{nom}}$ & Nominal capacity & 5000 & mAh \\
-$V_{\text{cut}}$ & Cut-off voltage & 2.75 & V \\
-\midrule
-\multicolumn{4}{l}{\textit{OCV-SOC Curve Parameters (Chen \& Rincon-Mora)}} \\
-$K_0$ & Exponential amplitude & $-1.031$ & V \\
-$K_1$ & Exponential decay rate & 35.0 & -- \\
-$K_2$ & Baseline voltage intercept & 3.685 & V \\
-$K_3$ & Linear coefficient & 0.2156 & V \\
-$K_4$ & Quadratic coefficient & $-0.1178$ & V \\
-$K_5$ & Cubic coefficient & 0.3201 & V \\
-\midrule
-\multicolumn{4}{l}{\textit{Internal Resistance Parameters}} \\
-$R_0$ & Reference internal resistance & 0.05 & $\Omega$ \\
-$E_a$ & Activation energy & 0.35 & eV \\
-$T_{\text{ref}}$ & Reference temperature & 298.15 & K \\
-\midrule
-\multicolumn{4}{l}{\textit{Thermal Model Parameters}} \\
-$m c_p$ & Thermal mass & 70 & J/K \\
-$hA$ & Heat transfer coefficient & 0.05 & W/K \\
-$T_{\text{amb}}$ & Ambient temperature & 298.15 & K \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \subsection{Termination Conditions}
 The numerical integration of the governing ODE system requires well-defined termination criteria. We establish a hierarchical framework comprising two distinct levels of termination conditions:
@@ -396,10 +367,10 @@ The power-law exponent $\gamma$ is adopted from Wang's empirical findings. The v
 \subsubsection{Activation Energy $E_a$}
 For the activation energy parameters, we select values appropriate for Lithium-Cobalt-Oxide (LCO) or NMC chemistry commonly used in smartphone batteries, which are more temperature-sensitive than the LiFePO4 cells in Wang's original study:
 \begin{itemize}
-\item Calendar aging activation energy $E_{a,cal}$ falls within the typical range of $20 \sim 30$ kJ/mol for lithium-ion calendar degradation.
-\item Cycle aging activation energy $E_{a,cyc}$ reflects the higher activation barrier for cycling-induced degradation, typically in the range of $30 \sim 50$ kJ/mol.
+\item Calendar aging activation energy $E_{a,cal} = 22.4$ kJ/mol falls within the typical range for lithium-ion calendar degradation.
+\item Cycle aging activation energy $E_{a,cyc} = 30.0$ kJ/mol reflects the higher activation barrier for cycling-induced degradation.
 \end{itemize}
-These Arrhenius-type temperature dependencies imply that for every 10$^\circ$C temperature increase, the aging rate increases by approximately $1.3\times$ to $2\times$, consistent with the empirical observation that batteries degrade faster in summer than in winter.
+These Arrhenius-type temperature dependencies imply that for every 10$^\circ$C temperature increase, the aging rate increases by approximately $1.3\times$ to $2\times$, consistent with the empirical observation that batteries degrade faster in summer than in winter. The calibrated rate constants are $\alpha_{cal} = 4.17 \times 10^{-7}$ s$^{-1}$ and $\beta_{cyc} = 5.0 \times 10^{-5}$ Ah$^{-1}$.
 
 \subsubsection{Rate Constant Calibration}
 Since the pre-exponential factors are cell-specific, we calibrate $\alpha_{cal}$ and $\beta_{cyc}$ using an inverse-problem approach based on industry specifications:
@@ -412,31 +383,6 @@ Since the pre-exponential factors are cell-specific, we calibrate $\alpha_{cal}$
 \subsubsection{Calendar Aging Term}
 The calendar aging term $\alpha_{cal} \cdot e^{\frac{-E_{a,cal}}{R \cdot T(t)}} \cdot e^{b \cdot SOC(t)}$ captures degradation that occurs even when the battery is at rest. The factor $e^{b \cdot SOC(t)}$ models the SOC-dependent acceleration: at elevated SOC, the cathode operates at higher oxidation potentials, promoting parasitic reactions with the electrolyte. This is consistent with manufacturer recommendations to store batteries at 50\% charge rather than fully charged.
 
-\subsection{Parameter Summary}
-Table~\ref{tab:params_submodel2} summarizes the numerical values of all parameters used in the SOH dynamics model. These values are calibrated based on typical smartphone battery specifications and aging characteristics reported in the literature.
-
-\begin{table}[h]
-\centering
-\caption{Parameter values for SOH Dynamics Model}
-\label{tab:params_submodel2}
-\begin{tabular}{lccc}
-\toprule
-\textbf{Parameter} & \textbf{Description} & \textbf{Value} & \textbf{Unit} \\
-\midrule
-\multicolumn{4}{l}{\textit{Calendar Aging Parameters}} \\
-$\alpha_{cal}$ & Calendar aging rate factor & $4.17 \times 10^{-7}$ & s$^{-1}$ \\
-$E_{a,cal}$ & Calendar aging activation energy & 22.4 & kJ/mol \\
-\midrule
-\multicolumn{4}{l}{\textit{Cycle Aging Parameters}} \\
-$\beta_{cyc}$ & Cycle aging rate factor & $5.0 \times 10^{-5}$ & Ah$^{-1}$ \\
-$E_{a,cyc}$ & Cycle aging activation energy & 30.0 & J/mol \\
-\midrule
-\multicolumn{4}{l}{\textit{Common Parameters}} \\
-$R$ & Universal gas constant & 8.314 & J/(mol$\cdot$K) \\
-$SOH_{threshold}$ & End-of-life threshold & 0.8 & -- \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 
 \section{Sub-model III: Power Consumption Model}
@@ -477,7 +423,7 @@ where $C$ denotes the equivalent switching capacitance, $V$ the operating voltag
 P_{\text{dynamic}} \propto u^{\alpha}, \quad \alpha \approx 2 \sim 3
 \end{equation}
 
-This relationship explains why high-load scenarios (e.g., gaming) consume disproportionately more power than low-load scenarios (e.g., standby)---not only does frequency increase, but voltage rises concurrently, causing power to scale quadratically or higher.
+This relationship explains why high-load scenarios (e.g., gaming) consume disproportionately more power than low-load scenarios (e.g., standby)---not only does frequency increase, but voltage rises concurrently, causing power to scale quadratically or higher. For a typical smartphone SoC, we use $P_{\text{SoC,idle}} = 0.1$ W, $P_{\text{SoC,max}} = 4.5$ W, $P_{\text{leak,0}} = 0.2$ W, and $k_{\text{leak}} = 0.03$ K$^{-1}$.
 
 \subsubsection{Temperature-Dependent Leakage Power}
 
@@ -507,7 +453,7 @@ For OLED displays---the predominant technology in flagship smartphones---power c
 \begin{equation} \label{eq:oled_power}
 P_{\text{screen}} = P_{\text{base}} + P_{\text{pixel}} \cdot B \cdot \eta_{\text{content}}
 \end{equation}
-where $B \in [0, 1]$ represents the normalized brightness level and $\eta_{\text{content}}$ denotes the lit pixel ratio reflecting content characteristics.
+where $B \in [0, 1]$ represents the normalized brightness level and $\eta_{\text{content}}$ denotes the lit pixel ratio reflecting content characteristics. Typical values are $P_{\text{disp,base}} = 0.1$ W and $P_{\text{disp,max}} = 2.0$ W.
 
 Unlike LCD technology, OLED is a self-emissive display where black pixels consume no power. Consequently, dark themes ($\eta_{\text{content}}$ approaching zero) can substantially reduce screen power consumption, providing theoretical justification for power-saving display strategies.
 
@@ -524,12 +470,12 @@ When cellular signal strength is weak, the phone must increase RF transmission p
 \sigma(s) \propto (s_{\max} - s), \quad s \in \{1, 2, 3, 4\}
 \end{equation}
 
-This explains the phenomenon of rapid battery depletion in weak-signal environments (basements, elevators, etc.)---the RF module power consumption may increase by a factor of 2--3.
+This explains the phenomenon of rapid battery depletion in weak-signal environments (basements, elevators, etc.)---the RF module power consumption may increase by a factor of 2--3. Representative parameter values include $P_{\text{WiFi,base}} = 0.05$ W, $P_{\text{WiFi,tx}} = 0.8$ W, $P_{\text{cell,idle}} = 0.1$ W, $P_{\text{cell,max}} = 2.5$ W, $P_{\text{GPS}} = 0.4$ W, and $P_{\text{audio}} = 0.2$ W.
 
 \begin{figure}[h] 
 \centering
-\includegraphics[width=14cm]{figures/Fig2_TTE_Drivers.png}
-\caption{Time-to-Empty predictions and power consumption breakdown across different usage scenarios.} 
+\includegraphics[width=14cm]{output/Fig2_TTE_Drivers.png}
+\caption{Time-to-Empty predictions and power consumption breakdown across different usage scenarios: (A) Battery life comparison; (B) Power consumption by component; (C) Signal strength sensitivity; (D) Brightness sensitivity.} 
 \label{fig:tte_drivers}
 \end{figure}
 
@@ -618,6 +564,13 @@ The transition probabilities are designed based on behavioral principles:
 \label{fig:transition_matrix}
 \end{figure}
 
+\begin{figure}[h] 
+\centering
+\includegraphics[width=14cm]{figures/Fig5_Markov_Simulation.png}
+\caption{Markov chain-based user behavior simulation demonstrating stochastic power demand profiles. The figure illustrates how the transition between different usage states (Gaming, Video, Social, etc.) generates realistic, time-varying power consumption patterns.} 
+\label{fig:markov_simulation}
+\end{figure}
+
 \subsubsection{State Duration Modeling}
 
 The duration $\tau_i$ of each state follows an \textbf{exponential distribution}:
@@ -678,10 +631,144 @@ This establishes a complete coupling chain from the \textbf{user behavior layer}
 
 
 \section{Model Analysis and Sensitivity Analysis}
-\subsection{The Influence of Different Bathtubs}
 
+To evaluate the robustness and reliability of our integrated battery model, we conduct a comprehensive sensitivity analysis examining how variations in key initial conditions and user behavior parameters influence the model outputs. This analysis serves three purposes: (1) validating model behavior under perturbations, (2) identifying the most influential parameters for battery performance, and (3) providing actionable insights for power management optimization.
 
-\subsubsection{Different Volumes of Bathtubs}
+\subsection{Sensitivity Analysis Framework}
+
+We adopt a one-at-a-time (OAT) sensitivity analysis approach, systematically varying each parameter while holding others constant at their baseline values. For each parameter $\theta$, we define the sensitivity index as:
+\begin{equation}
+S_{\theta} = \frac{\partial Y / Y}{\partial \theta / \theta} = \frac{\theta}{Y} \cdot \frac{\partial Y}{\partial \theta}
+\end{equation}
+where $Y$ represents the output metric of interest (e.g., Time-to-Empty, final SOH). A sensitivity index $|S_{\theta}| > 1$ indicates that the output is more than proportionally sensitive to changes in $\theta$.
+
+\subsection{Initial SOC Sensitivity Analysis}
+
+The initial State of Charge ($SOC_0$) directly determines the available energy at the start of a discharge cycle. We investigate its influence on Time-to-Empty (TTE) and instantaneous power delivery capability.
+
+\subsubsection{Experimental Design}
+We vary $SOC_0$ across the range $[0.2, 0.4, 0.6, 0.8, 1.0]$ while maintaining constant power demand and ambient temperature. For each initial condition, we simulate the complete discharge cycle and record:
+\begin{itemize}
+\item Time-to-Empty (TTE): Duration until termination condition is triggered
+\item Power delivery stability: Variance in terminal voltage during discharge
+\item End-of-discharge SOC gradient: Rate of SOC decline near termination
+\end{itemize}
+
+\subsubsection{Expected Results and Analysis}
+% [Placeholder for simulation results figure]
+% \begin{figure}[h]
+% \centering
+% \includegraphics[width=12cm]{figures/sensitivity_soc.png}
+% \caption{Sensitivity of Time-to-Empty to initial SOC under constant power demand.}
+% \label{fig:sens_soc}
+% \end{figure}
+
+The relationship between $SOC_0$ and TTE is expected to be approximately linear in the mid-SOC range (0.3--0.8), as the battery operates within its nominal efficiency region. However, two nonlinear effects emerge at the boundaries:
+\begin{itemize}
+\item \textbf{Low-SOC region} ($SOC_0 < 0.3$): The exponential increase in internal resistance (Equation~\ref{eq:soc_factor}) accelerates voltage drop, causing premature termination and sublinear TTE scaling.
+\item \textbf{High-SOC region} ($SOC_0 > 0.9$): The OCV-SOC curve flattens near full charge, providing diminishing returns in energy availability per unit SOC.
+\end{itemize}
+
+\subsection{Initial Temperature Sensitivity Analysis}
+
+Ambient and initial battery temperature significantly influence both short-term power delivery and long-term degradation. We examine temperature effects on discharge performance and aging acceleration.
+
+\subsubsection{Experimental Design}
+We simulate discharge cycles across a temperature range representative of realistic operating environments:
+\begin{equation}
+T_0 \in \{-10, 0, 10, 25, 35, 45\} \,^{\circ}\text{C}
+\end{equation}
+For each temperature condition, we analyze:
+\begin{itemize}
+\item Time-to-Empty under constant power demand
+\item Cumulative SOH degradation per cycle
+\item Thermal runaway risk (temperature exceedance above safe threshold)
+\end{itemize}
+
+\subsubsection{Expected Results and Analysis}
+% [Placeholder for simulation results figure]
+% \begin{figure}[h]
+% \centering
+% \includegraphics[width=12cm]{figures/sensitivity_temp.png}
+% \caption{Temperature sensitivity of discharge performance and aging rate.}
+% \label{fig:sens_temp}
+% \end{figure}
+
+Temperature exerts opposing effects on short-term and long-term performance:
+
+\textbf{Short-term (single cycle)}:
+\begin{itemize}
+\item Low temperatures ($T < 10^{\circ}$C) increase internal resistance following Arrhenius kinetics (Equation~\ref{eq:arrhenius}), reducing effective capacity and TTE.
+\item The efficiency factor $\eta(T)$ further penalizes available capacity at low temperatures (Equation~\ref{eq:efficiency}).
+\end{itemize}
+
+\textbf{Long-term (aging)}:
+\begin{itemize}
+\item High temperatures accelerate both calendar and cycle aging exponentially, as described by the Arrhenius terms in Equation~\ref{eq:soh_dynamics}.
+\item The temperature sensitivity of aging ($Q_{10} \approx 1.5$--$2.0$) implies that a 10°C increase roughly doubles the degradation rate.
+\end{itemize}
+
+This trade-off presents a critical design consideration: while warm batteries deliver better instantaneous performance, prolonged operation at elevated temperatures significantly shortens battery lifespan.
+
+\subsection{User Strategy Sensitivity Analysis}
+
+User behavior fundamentally determines the power demand profile $P(t)$ and thus the battery discharge trajectory. We analyze how different usage strategies---characterized by the Markov transition matrix and state duration parameters---affect battery performance.
+
+\subsubsection{User Profile Parameterization}
+We define three representative user profiles by modifying the transition probability matrix $\mathbf{P}$ and mean state durations $\{\lambda_i^{-1}\}$:
+
+\begin{table}[h]
+\centering
+\caption{User profile characterization for sensitivity analysis}
+\label{tab:user_profiles}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Profile} & \textbf{High-Power State Probability} & \textbf{Mean Active Duration} & \textbf{Avg. Power} \\
+\midrule
+Light User & 15\% & 20 min & $\sim$1.2 W \\
+Moderate User & 35\% & 35 min & $\sim$2.5 W \\
+Heavy User & 60\% & 60 min & $\sim$4.0 W \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Metrics of Interest}
+For each user profile, we evaluate:
+\begin{itemize}
+\item \textbf{Daily TTE}: Expected battery life under typical daily usage patterns
+\item \textbf{SOH degradation rate}: Long-term capacity fade per unit time
+\item \textbf{Thermal stress}: Peak and average temperature during high-load periods
+\item \textbf{Power delivery reliability}: Frequency of voltage cut-off events under sustained load
+\end{itemize}
+
+\subsubsection{Expected Results and Analysis}
+% [Placeholder for simulation results figure]
+% \begin{figure}[h]
+% \centering
+% \includegraphics[width=14cm]{figures/sensitivity_user.png}
+% \caption{Impact of user strategy on battery performance metrics: (a) TTE distribution, (b) SOH evolution over cycles.}
+% \label{fig:sens_user}
+% \end{figure}
+
+The sensitivity analysis is expected to reveal:
+
+\begin{itemize}
+\item \textbf{TTE Scaling}: Heavy users experience approximately 2--3$\times$ faster battery depletion compared to light users, primarily driven by the cubic relationship between CPU utilization and dynamic power (Equation~\ref{eq:dynamic_power}).
+
+\item \textbf{Nonlinear Aging}: While discharge duration decreases for heavy users, the increased current magnitude and self-heating accelerate cycle aging. The net effect on per-day SOH degradation depends on the balance between these factors.
+
+\item \textbf{Strategy Optimization}: The analysis identifies ``sweet spot'' usage patterns that balance performance and longevity, informing the optimization recommendations in the following section.
+\end{itemize}
+
+\subsection{Cross-Sensitivity and Interaction Effects}
+
+Beyond single-parameter analysis, we examine key parameter interactions:
+\begin{itemize}
+\item \textbf{Temperature $\times$ User Profile}: Heavy gaming at high ambient temperatures creates compounding thermal stress through the electro-thermal feedback loop.
+\item \textbf{SOC $\times$ Temperature}: Low-SOC operation at low temperatures synergistically increases internal resistance, potentially triggering premature voltage cut-off.
+\end{itemize}
+
+These interaction effects underscore the importance of context-aware power management strategies that adapt to both environmental conditions and user behavior patterns.
 
 \subsection{Impact of Usage Patterns and Temperature on Battery Lifespan}
 
@@ -726,6 +813,13 @@ These findings suggest that for users concerned about long-term battery health, 
 
 \item \textbf{Markov Model Limitations}: The memoryless property may not fully capture user habits with longer temporal correlations, and the transition probability matrix requires empirical calibration from real user data.
 \end{itemize}
+
+\begin{figure}[h] 
+\centering
+\includegraphics[width=14cm]{figures/Fig9_MC_Comparison.png}
+\caption{Monte Carlo simulation comparison of battery performance across different scenarios. The stochastic user behavior model generates diverse discharge trajectories, enabling statistical analysis of Time-to-Empty distributions and identifying the key factors contributing to battery life variability.} 
+\label{fig:mc_comparison}
+\end{figure}
 
 \section{Further Discussion}
 \newpage
