@@ -1,0 +1,798 @@
+\documentclass{mcmthesis}
+% 适配 Overleaf 的 mcmthesis 配置
+\mcmsetup{
+          tcn = {0000001},  % 已无#，无需修改
+          problem = \textcolor{red}{A},
+          sheet = true, 
+          titleinsheet = true, 
+          keywordsinsheet = false,
+          titlepage = false, 
+          abstract = false,
+          CTeX = false  % 英文文档关闭 CTeX 中文支持，适配 Overleaf
+}
+
+% 加载 Overleaf 编译必需的宏包（补充原代码缺失的依赖）
+\usepackage{newtxtext}
+\usepackage{amsmath}    % 支持数学公式（分式、方程组等）
+\usepackage{amssymb}    % 数学符号
+\usepackage{graphicx}   % 图片处理（Overleaf 必备）
+\usepackage{tocloft}    % 目录格式
+\usepackage{listings}   % 代码列表（附录需要）
+\usepackage{geometry}   % 页面布局适配
+\usepackage{xcolor}     % 颜色支持
+\usepackage{fancyhdr}   % 新增：加载页眉页脚宏包，用于覆盖模板默认页眉（删除#）
+% 移除 biblatex（与手动参考文献 thebibliography 冲突）
+
+% ========== 关键修改：重新定义页眉，删除# ==========
+\pagestyle{fancy}
+\fancyhf{}  % 清空默认页眉页脚
+\fancyhead[L]{Team 0000001}  % 页眉左侧：Team + 编号（无#）
+\fancyhead[R]{Page \thepage} % 页眉右侧：页码
+\renewcommand{\headrulewidth}{0.4pt} % 页眉下划线（可选）
+% ==================================================
+
+% 目录格式设置
+\setlength{\cftbeforesecskip}{6pt}
+\renewcommand{\contentsname}{\hspace*{\fill}\Large\bfseries Contents \hspace*{\fill}}
+\setcounter{tocdepth}{2}  % 目录只显示到subsection级别
+
+% 标题、日期设置
+\renewcommand{\abstractname}{Abstract} 
+\date{\today}
+
+\begin{document}
+
+\title{。。。。}
+
+\begin{abstract}
+A traditional bathtub cannot be reheated by itself, so users have to add hot water from time to time. Our goal is to establish a model of the temperature of bath water in space and time. Then we are expected to propose an optimal strategy for users to keep the temperature even and close to initial temperature and decrease water consumption.
+
+To simplify modeling process, we firstly assume there is no person in the bathtub. We regard the whole bathtub as a thermodynamic system and introduce heat transfer formulas.
+
+We establish two sub-models: adding water constantly and discontinuously. As for the former sub-model, we define the mean temperature of bath water. Introducing Newton cooling formula, we determine the heat transfer capacity. After deriving the value of parameters, we deduce formulas to derive results and simulate the change of temperature field via CFD. As for the second sub-model, we define an iteration consisting of two process: heating and standby. According to energy conservation law, we obtain the relationship of time and total heat dissipating capacity. Then we determine the mass flow and the time of adding hot water. We also use CFD to simulate the temperature field in second sub-model.
+
+In consideration of evaporation, we correct the results of sub-models referring to some scientists' studies. We define two evaluation criteria and compare the two sub-models. Adding water constantly is found to keep the temperature of bath water even and avoid wasting too much water, so it is recommended by us.
+
+Then we determine the influence of some factors: radiation heat transfer, the shape and volume of the tub, the shape/volume/temperature/motions of the person, the bubbles made from bubble bath additives. We focus on the influence of those factors to heat transfer and then conduct sensitivity analysis. The results indicate smaller bathtub with less surface area, lighter personal mass, less motions and more bubbles will decrease heat transfer and save water.
+
+Based on our model analysis and conclusions, we propose the optimal strategy for the user in a bathtub and explain the reason of uneven temperature throughout the bathtub. In addition, we make improvement for applying our model in real life.
+
+
+\end{abstract}
+\maketitle
+
+% 生成目录（若不需要可注释）
+\tableofcontents        
+\thispagestyle{empty}
+
+\newpage
+
+\section{Introduction}
+
+\subsection{Problem Background}
+The smartphone has evolved from a communication device into a ubiquitous hub for computation, navigation, and entertainment. However, despite exponential gains in processing power and display technology, the energy storage system---typically a Lithium-ion (Li-ion) battery---remains a critical bottleneck. For users, few things are as frustrating as the unpredictability of battery life: a device that lasts a full day on Tuesday may deplete by noon on Wednesday, or a battery indicator reading ``20\%'' may suddenly drop to zero under load.
+
+This unpredictability stems from the fact that battery depletion is not a linear function of time, but a complex, non-linear dynamic system. The State of Charge (SoC) is influenced by a multitude of interacting factors. Hardware components like the screen and processor impose variable loads; background applications consume energy even when the device appears idle; and network transceivers fluctuate in power demand based on signal strength.
+
+Furthermore, these electrical loads operate within a physical and chemical environment. External factors, particularly ambient temperature, significantly alter internal resistance and electrochemical efficiency. Simultaneously, the battery itself is not a static reservoir; its capacity fades due to aging cycles and charging habits. To address these inconsistencies, we cannot rely on simple statistical correlations. Instead, we require a mechanistic understanding of how energy flows through the system, necessitating a continuous-time mathematical framework that links physical usage patterns to the chemical reality of the battery.
+
+\subsection{Restatement of the Problem}
+Incorporating the non-linear physical dynamics of battery discharge, we develop a continuous-time model to simulate the State of Charge (SoC) evolution under coupled multifactorial loads. We further validate the model's predictive accuracy across diverse scenarios to derive actionable power management strategies. The specific sub-problems are as follows:
+\begin{enumerate}
+\item \textbf{Establish a Continuous-Time Model}: Construct a differential equation model describing the time-varying State of Charge (SoC) to quantify the dynamic impacts of the screen, CPU, network activity, and background tasks on power consumption.
+\item \textbf{Predict Remaining Charge and Analyze Attribution}: Utilize the model to estimate remaining battery life under varying initial conditions and usage scenarios, quantifying errors against observed data and identifying the key drivers behind rapid depletion.
+\item \textbf{Conduct Sensitivity Analysis}: Examine the model's stability and robustness in response to parameter variations (e.g., battery aging coefficients) and assumption fluctuations (e.g., abrupt changes in usage patterns).
+\item \textbf{Formulate Optimization Strategies and Recommendations}: Based on the model insights, propose actionable user behavior recommendations and operating system power management strategies to maximize battery longevity and enhance user experience.
+\end{enumerate}
+
+\subsection{Our Work}
+To systematically formulate practical recommendations for mitigating smartphone battery depletion, we designed a four-stage research framework. Our approach progresses from mechanistic modeling to scenario simulation, ensuring both physical accuracy and practical applicability.
+\begin{enumerate}
+\item \textbf{Task 1: Continuous-Time Modeling}. Based on the Equivalent Circuit Model (ECM), we coupled electrical quantities with thermodynamic parameters and user usage behaviors to establish a system of continuous-time differential equations governing the State of Charge (SOC). This model is designed to describe battery dynamics under complex environmental conditions and varying usage scenarios. Subsequently, we employed the Fourth-Order Runge-Kutta (RK4) method to numerically solve the evolutionary equations.
+
+\item \textbf{Task 2: State of Health (SOH) and Battery Aging Modeling}. To account for the long-term degradation of battery performance, we formulated a State of Health (SOH) evolution model. This model incorporates both cycle aging (induced by charge-discharge cycles) and calendar aging (caused by static storage), quantitatively describing the decay of effective capacity and the increase in internal resistance. By analyzing factors such as Depth of Discharge (DoD) and ambient temperature, we integrated these aging mechanisms into the system to predict how battery life deteriorates over extended usage periods.
+
+\item \textbf{Task 3: Stochastic User Behavior Modeling}. To capture the unpredictability of real-world usage, we developed a User Behavior State Transition Model based on Markov processes. We categorized smartphone activity into distinct states (e.g., idle standby, high-performance gaming, GPS navigation, video streaming), characterizing each by a specific load vector comprising screen intensity, processor load, network connections, and background tasks. By constructing a state transition probability matrix, we simulated dynamic operational sequences. This approach allows us to generate realistic, fluctuating power demand profiles and quantitatively investigate how different usage patterns drive the non-linear depletion of the battery.
+
+\item \textbf{Task 4: Sensitivity Analysis and Policy Optimization}. Finally, we conducted a comprehensive sensitivity analysis to evaluate the model's robustness against variations in modeling assumptions, parameter values, and fluctuations in usage patterns. Based on these insights, we derived optimal power management strategies for operating systems and actionable usage recommendations for users to maximize battery longevity.
+\end{enumerate}
+
+\begin{figure}[h] 
+\centering
+\includegraphics[width=14cm]{figures/battery_workflow.png}
+\caption{Overall modeling workflow for smartphone battery performance prediction} 
+\label{fig:workflow}
+\end{figure}
+
+\section{Assumptions and Justification}
+% 假设与说明
+To simplify the problem and make it convenient for us to simulate real-life conditions, we make the following basic assumptions, each of which is properly justified.
+% 为了简化问题并方便模拟真实条件，我们做出以下基本假设，每个假设都有适当的理由支持。
+
+\begin{itemize}
+\item {\bf Internal resistance ($R_{int}$) varies with temperature, SOH, and SOC} . The battery internal resistance is modeled as a function of three key parameters:
+%内阻随温度、健康度和荷电状态变化
+% 电池内阻被建模为三个关键参数的函数：
+\begin{itemize}
+\item[--] {\bf Temperature ($T$)}: Lower temperature leads to higher internal resistance. %低温导致内阻增大
+\item[--] {\bf State of Health (SOH)}: Lower health leads to higher internal resistance. %健康度低导致内阻增大
+\item[--] {\bf State of Charge (SOC)}: Lower charge leads to higher internal resistance. %电量低导致内阻增大
+\end{itemize}
+This multi-factor dependency is supported by extensive battery research and experimental data, making our model more realistic and accurate.
+% 这种多因素依赖关系得到了广泛的电池研究和实验数据支持，使我们的模型更加真实和准确。
+
+\item {\bf Simple internal resistance model is adequate}. We adopt a simple equivalent circuit model based on internal resistance, which provides a good balance between accuracy and computational complexity for analyzing battery discharge behavior.
+% 我们采用基于内阻的简单等效电路模型，在分析电池放电行为时，该模型在精度和计算复杂度之间提供了良好的平衡。
+
+\item {\bf Heat transfer follows Newton's law of cooling}. The heat dissipation from the battery to the environment is assumed to follow Newton's law of cooling, where the rate of heat loss is proportional to the temperature difference between the battery and ambient environment.
+% 假设电池向环境的散热遵循牛顿冷却定律，其中散热速率与电池和环境温度差成正比。
+
+\item {\bf Charge/discharge efficiency is temperature-dependent}. The efficiency of charge and discharge processes ($\eta$) depends on the operating temperature, which affects the effective capacity of the battery.
+% 充放电过程的效率（$\eta$）取决于工作温度，这会影响电池的有效容量。
+
+\item {\bf Battery aging comprises calendar aging and cycle aging}. The SOH degradation is modeled as the superposition of two mechanisms: (1) calendar aging, which occurs even at rest and is accelerated by high SOC and high temperature; (2) cycle aging, which is driven by charge/discharge current and follows Arrhenius temperature dependence.
+% 电池老化包括日历老化和循环老化。SOH退化建模为两种机制的叠加。
+
+\item {\bf Temperature-dependent parameters follow Arrhenius kinetics}. The temperature dependence of internal resistance and aging rates follows the Arrhenius equation, which is well-established in electrochemical kinetics for describing thermally-activated processes.
+% 温度依赖参数遵循Arrhenius动力学方程。
+
+\item {\bf Uniform temperature distribution within the battery cell}. We adopt a lumped-parameter thermal model assuming the battery temperature is spatially uniform, which is reasonable for small-format cells with high thermal conductivity.
+% 电池内部温度分布均匀。我们采用集总参数热模型。
+
+\item {\bf Charging behavior does not affect SOH degradation}. We assume that the charging process has negligible impact on battery aging. The SOH degradation is solely determined by discharge behavior, including discharge current, depth of discharge, and operating temperature during discharge. This assumption is reasonable for modern lithium-ion batteries with well-designed charging protocols (e.g., CC-CV charging), where charging-induced stress is minimal compared to discharge-induced degradation.
+% 充电行为不影响SOH退化。我们假设充电过程对电池老化的影响可忽略不计。SOH退化仅由放电行为决定，包括放电电流、放电深度和放电期间的工作温度。
+\end{itemize}
+
+\section{Notations}
+\begin{center}
+\begin{tabular}{ccc}
+{\bf Symbol} & {\bf Description} & {\bf Unit} \\[0.25cm]
+\hline \\[-0.2cm]
+\multicolumn{3}{l}{\textit{State Variables}} \\[0.15cm]
+$SOC$ & State of Charge (ratio of remaining capacity) & -- \\[0.2cm]
+$SOH$ & State of Health (ratio of actual to nominal capacity) & -- \\[0.2cm]
+$C_{\text{eff}}$ & Effective capacity & Ah \\[0.2cm]
+$T$ & Battery temperature & K \\[0.2cm]
+$I$ & Discharge current (positive for discharging) & A \\[0.2cm]
+$V$ & Terminal output voltage & V \\[0.2cm]
+$V_{oc}$ & Open circuit voltage (OCV) & V \\[0.2cm]
+$P$ & Power consumption & W \\[0.2cm]
+\hline \\[-0.2cm]
+\multicolumn{3}{l}{\textit{Battery Parameters}} \\[0.15cm]
+$C_{\text{nom}}$ & Nominal capacity & Ah \\[0.2cm]
+$R_0$ & Baseline internal resistance & $\Omega$ \\[0.2cm]
+$k_R$ & SOH-dependent resistance coefficient & -- \\[0.2cm]
+$\eta$ & Coulombic efficiency & -- \\[0.2cm]
+$V_{\text{cut}}$ & Cut-off voltage threshold & V \\[0.2cm]
+\hline \\[-0.2cm]
+\multicolumn{3}{l}{\textit{Thermal Parameters}} \\[0.15cm]
+$c_p$ & Specific heat capacity of battery & J/(kg$\cdot$K) \\[0.2cm]
+$m$ & Battery mass & kg \\[0.2cm]
+$hA$ & Equivalent heat transfer coefficient & W/K \\[0.2cm]
+$T_{\text{amb}}$ & Ambient temperature & K \\[0.2cm]
+$T_{ref}$ & Reference temperature ($298.15$ K) & K \\[0.2cm]
+$E_a$ & Activation energy & J/mol \\[0.2cm]
+\hline \\[-0.2cm]
+\multicolumn{3}{l}{\textit{Aging Parameters}} \\[0.15cm]
+$\alpha_{cal}$ & Calendar aging rate factor & s$^{-1}$ \\[0.2cm]
+$\beta_{cyc}$ & Cycle aging rate factor & s$^{-1}$ \\[0.2cm]
+$b$ & SOC-dependent aging coefficient & -- \\[0.2cm]
+$\gamma$ & Current exponent for cycle aging & -- \\[0.2cm]
+\hline
+\end{tabular}
+\end{center}
+\noindent where we define the main parameters while specific values of those parameters will be given later.
+
+\section{Model Overview}
+Our modeling framework integrates electrical, thermal, electrochemical aging, and user behavior dynamics to comprehensively predict battery performance and lifespan. The overall approach consists of three interconnected sub-models:
+
+\begin{enumerate}
+\item \textbf{Equivalent Circuit Model}. We adopt the Th\'evenin equivalent circuit to represent the battery's electrical behavior, establishing three coupled governing equations---the circuit equation, the $SOC$ dynamics equation, and the thermal balance equation. The internal resistance is modeled as a multi-factor function of temperature, SOH, and SOC following Arrhenius kinetics.
+
+\item \textbf{State of Health Dynamics Model}. Battery aging is modeled as the superposition of calendar aging and cycle aging based on the Wang framework. Both mechanisms follow Arrhenius temperature dependence, with a power-law factor $\gamma \approx 0.55$ indicating diffusion-controlled SEI layer growth.
+
+\item \textbf{Component-Based Power Consumption Model}. Total power consumption is decomposed into four primary components: CPU power, screen power, network module power, and baseline power (representing other components). Each component is modeled through empirical relationships with system parameters, enabling quantitative analysis of power distribution.
+\end{enumerate}
+
+The three sub-models are tightly coupled: power demand $P(t)$ drives the circuit model, which determines current $I(t)$ and temperature $T(t)$; these feed into the aging model to update $SOH$, affecting internal resistance. We employ the fourth-order Runge-Kutta (RK4) method for numerical integration. The Time-to-Empty (TTE) is obtained when termination conditions are met ($V < V_{\text{cut}}$ or $SOC \leq 0$), and battery End-of-Life when $SOH < 0.8$.
+
+% \begin{figure}[h] 
+% \centering
+% \includegraphics[width=12cm]{framework.jpg}
+% \caption{Overall modeling framework} 
+% \label{fig:framework}
+% \end{figure}
+
+% 图片路径说明：Overleaf 中直接上传图片后，填写文件名即可（无需路径）
+% 若图片未上传，添加 placeholder 避免编译错误
+% \begin{figure}[h] 
+% \centering
+% \includegraphics[width=12cm]{fig1.jpg} % 替换为你上传的图片名
+% \caption{Modeling process} 
+% \label{fig1}
+% % 备用方案：若没有图片，注释上面两行，取消下面一行注释
+% % \includegraphics[width=12cm]{example-image-a} % Overleaf 内置占位图片
+% \end{figure}
+
+\section{Sub-model I: Equivalent Circuit Model}
+To accurately characterize the electrical behavior of lithium-ion batteries during discharge, we adopt the Th\'evenin equivalent circuit model. This modeling approach is widely recognized in electrochemical literature for its ability to capture essential battery dynamics while maintaining computational tractability \cite{1}. %基于等效电路模型的动力电池SOC估计方法综述
+The model strikes an optimal balance between physical fidelity and mathematical simplicity, making it suitable for real-time state estimation applications.
+
+\subsection{Governing Equations}
+The battery system is governed by a coupled set of ordinary differential equations (ODEs) that describe the interdependence of electrical, thermal, and electrochemical processes. We formulate three fundamental equations.
+
+\subsubsection{Circuit Equation}
+The Th\'evenin equivalent circuit comprises two fundamental components: an ideal voltage source $V_{oc}(SOC)$ representing the open-circuit voltage as a function of state of charge, and an internal resistance $R_{\text{int}}$ connected in series. The open-circuit voltage reflects the electrochemical potential difference between the battery's electrodes, while the internal resistance accounts for ohmic losses arising from electrode materials, electrolyte, and contact interfaces.
+
+According to Kirchhoff's voltage law, the terminal voltage is expressed as:
+\begin{equation} \label{eq:voltage}
+V(t) = V_{oc}(SOC) - I(t) \cdot R_{\text{int}}
+\end{equation}
+where the voltage drop $I(t) \cdot R_{\text{int}}$ represents the instantaneous power loss due to internal resistance. This relationship establishes the fundamental coupling between electrical and thermal domains.
+
+For consumer electronic devices, the power demand $P(t)$ is typically specified by the application workload rather than the current draw. The power-voltage relationship gives:
+\begin{equation} \label{eq:power}
+P(t) = V(t) \cdot I(t)
+\end{equation}
+Substituting Equation \eqref{eq:voltage} into Equation \eqref{eq:power}, we obtain:
+\begin{equation} \label{eq:current}
+I(t) = \frac{V_{oc}(SOC) - \sqrt{V_{oc}^2(SOC) - 4 R_{\text{int}} P(t)}}{2 R_{\text{int}}}
+\end{equation}
+
+\begin{figure}[h] 
+\centering
+\includegraphics[width=8cm]{figures/circuit.png}
+\caption{circuit} 
+\label{fig:circuit}
+\end{figure}
+
+This explicit expression for the discharge current eliminates the terminal voltage $V(t)$ and depends only on the open-circuit voltage $V_{oc}$, internal resistance $R_{\text{int}}$, and power demand $P(t)$. The discriminant $V_{oc}^2 - 4 R_{\text{int}} P$ must be non-negative for a real solution to exist; when the discriminant becomes negative, the power demand exceeds the battery's maximum deliverable power, constituting a termination condition. This formulation captures the characteristic behavior that as the battery depletes (lower $V_{oc}$) or ages (higher $R_{\text{int}}$), a higher current is required to sustain constant power consumption.
+
+\subsubsection{SOC Dynamics Equation}
+The state of charge evolves according to the Coulomb counting principle. The rate of change of SOC is governed by:
+\begin{equation} \label{eq:soc}
+\frac{dSOC}{dt} = -\frac{I(t)}{3600 \cdot C_{\text{nom}} \cdot SOH \cdot \eta(T)}
+\end{equation}
+where the conversion factor 3600 transforms capacity from ampere-hours (Ah) to ampere-seconds (As, i.e., Coulombs). The effective capacity is defined as $C_{\text{eff}} = C_{\text{nom}} \cdot SOH \cdot \eta(T)$, which incorporates both the battery's degradation history through $SOH$ and the temperature-dependent Coulombic efficiency $\eta(T)$. The negative sign indicates that positive discharge current depletes the available charge.
+
+\subsubsection{Thermal Balance Equation}
+The thermal dynamics of the battery are modeled using a lumped-parameter approach based on the first law of thermodynamics. Assuming uniform temperature distribution within the battery cell, the energy balance yields:
+\begin{equation} \label{eq:thermal}
+m c_p \frac{dT}{dt} = I^2(t) \cdot R_{\text{int}} - hA(T - T_{\text{amb}})
+\end{equation}
+The left-hand side represents the rate of thermal energy accumulation in the battery with mass $m$ and specific heat capacity $c_p$. On the right-hand side, the term $I^2(t) \cdot R_{\text{int}}$ quantifies the irreversible Joule heating due to ohmic losses, while $hA(T - T_{\text{amb}})$ describes the convective heat dissipation to the ambient environment following Newton's law of cooling.
+
+\subsection{Parameter Functions}
+Since we adopt an explicit numerical integration approach rather than iterative state estimation algorithms, all model parameters must be computed explicitly at each time step. The key parameter dependencies are formalized below.
+
+\subsubsection{Open-Circuit Voltage Function}
+The open-circuit voltage $V_{oc}$ exhibits a nonlinear dependence on the state of charge, which arises from the underlying electrochemical thermodynamics of the lithium intercalation process. We adopt a combined exponential-polynomial formulation that accurately captures the characteristic voltage behavior across the entire SOC range:
+\begin{equation} \label{eq:ocv}
+V_{oc}(SOC) = K_0 \cdot e^{-K_1 \cdot SOC} + K_2 + K_3 \cdot SOC + K_4 \cdot SOC^2 + K_5 \cdot SOC^3
+\end{equation}
+where the exponential term models the steep voltage drop (``toe'' region) as $SOC \to 0$, while the polynomial terms capture the linear operating region and saturation near full charge \cite{2}.
+%An Accurate Electrical Battery Model Capable of Predicting Runtime and I–V Performance
+
+\subsubsection{Internal Resistance Model}
+The internal resistance $R_{\text{int}}$ is modeled as a multi-factor function capturing the combined effects of aging, temperature, and state of charge:
+\begin{equation} \label{eq:rint}
+R_{\text{int}} = R_0 \cdot (1 + k_R(1 - SOH)) \cdot \varphi(T) \cdot f(SOC)
+\end{equation}
+
+The linear dependence on SOH is justified by the resistance-based definition of state of health\cite{3}:
+%锂电池健康
+\begin{equation} \label{eq:soh_def}
+SOH = \frac{R_{EoL} - R_{present}}{R_{EoL} - R_{new}}
+\end{equation}
+where $R_{new}$ is the internal resistance of a fresh battery, $R_{present}$ is the current resistance, and $R_{EoL}$ is the resistance at end-of-life. Rearranging this equation yields $R_{present} = R_{EoL} - SOH \cdot (R_{EoL} - R_{new})$, which demonstrates the linear relationship between internal resistance and SOH. The factor $(1 + k_R(1-SOH))$ in our model is a normalized form of this relationship, where $k_R$ absorbs the ratio $(R_{EoL} - R_{new})/R_{new}$.
+
+The temperature factor $\varphi(T)$ follows the Arrhenius relationship, reflecting the thermally-activated nature of ionic transport in the electrolyte:
+\begin{equation} \label{eq:arrhenius}
+\varphi(T) = \exp \left[ \frac{E_a}{R_g} \left( \frac{1}{T} - \frac{1}{T_{ref}} \right) \right]
+\end{equation}
+This formulation is rooted in the Arrhenius equation from chemical kinetics, which describes how reaction rates depend on temperature. In the context of batteries, ionic conductivity in the electrolyte and charge transfer at electrode interfaces are thermally-activated processes. The activation energy $E_a$ represents the energy barrier for ion migration, and the ratio $\frac{E_a}{R_g} \approx 3000 \sim 5000$ K for typical lithium-ion batteries is consistent with experimentally measured values in electrochemical literature.
+
+The SOC factor $f(SOC)$ captures the rapid increase in internal resistance at low states of charge:
+\begin{equation} \label{eq:soc_factor}
+f(SOC) = 1 + 2 \exp(-24 \cdot SOC)
+\end{equation}
+This exponential formulation is adopted from experimental characterizations reported in the literature \cite{2}, %An Accurate Electrical Battery Model Capable of Predicting Runtime and I–V Performance
+which demonstrate that internal resistance approximately triples as SOC approaches zero. The coefficient 2 in the equation ensures that $f(0) \to 3$, capturing this threefold resistance increase at full depletion. The decay constant 24 governs the rate at which this effect diminishes: at $SOC = 0.5$, the factor evaluates to $f(0.5) \approx 1.00$, indicating negligible SOC-dependence within the normal operating range. This formulation provides a computationally efficient yet physically grounded representation of the diffusion-induced polarization effects observed at low states of charge.
+
+\subsubsection{Temperature-Dependent Coulombic Efficiency}
+The charge/discharge efficiency $\eta(T)$ decreases at low temperatures due to increased polarization losses:
+\begin{equation} \label{eq:efficiency}
+\eta(T) = 
+\begin{cases}
+1 - \alpha_c (T_{ref} - T), & \text{if } T < T_{ref} \\
+1, & \text{if } T \geq T_{ref}
+\end{cases}
+\end{equation}
+This piecewise-linear model is a first-order Taylor expansion of the efficiency around the reference temperature. At temperatures below $T_{ref}$, the increased electrolyte viscosity and sluggish electrode kinetics reduce the accessible capacity. The coefficient $\alpha_c \approx 0.008 \sim 0.01$ K$^{-1}$ implies approximately 8--10\% capacity reduction per 10 K temperature drop, which aligns with empirical observations in cold-weather battery performance studies.
+
+\subsection{Parameter Summary}
+Table~\ref{tab:params_submodel1} summarizes the numerical values of all parameters used in the Equivalent Circuit Model. These values are estimated based on typical lithium-ion battery characteristics reported in the literature and calibrated for smartphone-class cells.
+
+\begin{table}[h]
+\centering
+\caption{Parameter values for Equivalent Circuit Model}
+\label{tab:params_submodel1}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Parameter} & \textbf{Description} & \textbf{Value} & \textbf{Unit} \\
+\midrule
+\multicolumn{4}{l}{\textit{Battery Capacity}} \\
+$C_{\text{nom}}$ & Nominal capacity & 5000 & mAh \\
+$V_{\text{cut}}$ & Cut-off voltage & 2.75 & V \\
+\midrule
+\multicolumn{4}{l}{\textit{OCV-SOC Curve Parameters (Chen \& Rincon-Mora)}} \\
+$K_0$ & Exponential amplitude & $-1.031$ & V \\
+$K_1$ & Exponential decay rate & 35.0 & -- \\
+$K_2$ & Baseline voltage intercept & 3.685 & V \\
+$K_3$ & Linear coefficient & 0.2156 & V \\
+$K_4$ & Quadratic coefficient & $-0.1178$ & V \\
+$K_5$ & Cubic coefficient & 0.3201 & V \\
+\midrule
+\multicolumn{4}{l}{\textit{Internal Resistance Parameters}} \\
+$R_0$ & Reference internal resistance & 0.05 & $\Omega$ \\
+$E_a$ & Activation energy & 0.35 & eV \\
+$T_{\text{ref}}$ & Reference temperature & 298.15 & K \\
+\midrule
+\multicolumn{4}{l}{\textit{Thermal Model Parameters}} \\
+$m c_p$ & Thermal mass & 70 & J/K \\
+$hA$ & Heat transfer coefficient & 0.05 & W/K \\
+$T_{\text{amb}}$ & Ambient temperature & 298.15 & K \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Termination Conditions}
+The numerical integration of the governing ODE system requires well-defined termination criteria. We establish a hierarchical framework comprising two distinct levels of termination conditions:
+
+\subsubsection{Single Discharge Cycle Termination}
+Within an individual discharge cycle, the simulation terminates upon satisfaction of any of the following conditions:
+\begin{itemize}
+\item \textbf{Voltage cut-off}: $V(t) < V_{\text{cut}}$, where the cut-off voltage is typically set to 3.0--3.2 V for lithium-ion cells to prevent deep discharge damage
+\item \textbf{Power overload}: $V_{oc}^2 < 4R_{\text{int}}P$, indicating that the power demand exceeds the battery's maximum deliverable power (mathematically, the discriminant of the quadratic current equation becomes negative, yielding no real solution)
+\item \textbf{Capacity exhaustion}: $SOC \leq 0$, signifying complete depletion of available charge
+\end{itemize}
+The time instant $t^*$ at which any termination condition is first satisfied constitutes the predicted Time-to-Empty (TTE) for that discharge cycle.
+
+\subsubsection{Battery End-of-Life (EOL) Termination}
+Over the battery's operational lifetime spanning multiple cycles, the battery is deemed to have reached its End-of-Life when:
+\begin{equation}
+SOH < SOH_{\text{threshold}}
+\end{equation}
+where $SOH_{\text{threshold}}$ is conventionally set to 0.7 or 0.8, indicating that the battery retains only 70\%--80\% of its original rated capacity. Beyond this threshold, the battery exhibits significantly diminished performance and reliability, warranting replacement.
+
+\section{Sub-model II: State of Health Dynamics Model}
+Battery aging is an inevitable phenomenon resulting from complex electrochemical and mechanical degradation mechanisms, including solid electrolyte interphase (SEI) layer growth, lithium plating, and active material loss. Our degradation model is derived from the semi-empirical framework established by Wang et al. \cite{5}, %A holistic aging model for Li(NiMnCo)O2 based 18650 lithium-ion
+which describes cumulative capacity loss as:
+\begin{equation} \label{eq:wang_model}
+C_{loss} = B \cdot \exp\left( \frac{-E_a}{RT} \right) \cdot (Ah)^{\gamma}
+\end{equation}
+where $C_{loss}$ is the capacity loss (in percentage or absolute terms), $Ah$ is the cumulative ampere-hour throughput, $\gamma$ is the power-law factor, $E_a$ is the activation energy, and $B$ is the pre-exponential factor.
+
+\subsection{Relationship Between Capacity Loss and SOH}
+The effective capacity $C_{\text{eff}}$ of the battery is related to the capacity loss by:
+\begin{equation} \label{eq:ceff}
+C_{\text{eff}} = C_{\text{nom}} - C_{loss} = C_{\text{nom}} \cdot SOH
+\end{equation}
+where $C_{\text{nom}}$ is the nominal (factory-rated) capacity. This implies that:
+\begin{equation}
+\frac{dSOH}{dt} = -\frac{1}{C_{\text{nom}}} \frac{dC_{loss}}{dt}
+\end{equation}
+Therefore, the rate of SOH degradation is directly proportional to the rate of capacity loss. Converting the Wang model to a continuous-time differential form and incorporating both calendar and cycle aging mechanisms, we obtain:
+\begin{equation} \label{eq:soh_dynamics}
+\frac{dSOH}{dt} = - \left( \alpha_{cal} \cdot e^{\frac{-E_{a,cal}}{R \cdot T(t)}} \cdot e^{b \cdot SOC(t)}  +  \beta_{cyc} \cdot e^{\frac{-E_{a,cyc}}{R \cdot T(t)}} \cdot |I(t)|^{\gamma}  \right)
+\end{equation}
+The first term captures calendar aging (time-dependent degradation at rest), while the second term captures cycle aging (current-dependent degradation during operation).
+
+\subsection{Model Parameters}
+
+\subsubsection{Power-Law Factor $\gamma$}
+The power-law exponent $\gamma$ is adopted from Wang's empirical findings. The value is notably close to $0.5$ (i.e., a square-root relationship $\sqrt{t}$), which has a clear physical interpretation: it indicates that SEI layer growth is primarily \textbf{diffusion-controlled}. As the SEI film thickens, lithium-ion penetration becomes increasingly difficult, causing the aging rate to gradually decelerate over time. This sublinear damage accumulation ($\gamma < 1$) is characteristic of capacity fade dominated by SEI growth rather than mechanical degradation.
+
+\subsubsection{Activation Energy $E_a$}
+For the activation energy parameters, we select values appropriate for Lithium-Cobalt-Oxide (LCO) or NMC chemistry commonly used in smartphone batteries, which are more temperature-sensitive than the LiFePO4 cells in Wang's original study:
+\begin{itemize}
+\item Calendar aging activation energy $E_{a,cal}$ falls within the typical range of $20 \sim 30$ kJ/mol for lithium-ion calendar degradation.
+\item Cycle aging activation energy $E_{a,cyc}$ reflects the higher activation barrier for cycling-induced degradation, typically in the range of $30 \sim 50$ kJ/mol.
+\end{itemize}
+These Arrhenius-type temperature dependencies imply that for every 10$^\circ$C temperature increase, the aging rate increases by approximately $1.3\times$ to $2\times$, consistent with the empirical observation that batteries degrade faster in summer than in winter.
+
+\subsubsection{Rate Constant Calibration}
+Since the pre-exponential factors are cell-specific, we calibrate $\alpha_{cal}$ and $\beta_{cyc}$ using an inverse-problem approach based on industry specifications:
+\begin{enumerate}
+\item \textbf{Target lifetime}: A typical smartphone battery reaches 80\% SOH after 500--800 complete cycles. 
+\item \textbf{Ampere-hour throughput}: Given the nominal capacity, the total ampere-hour throughput over the battery lifetime can be estimated.
+\item \textbf{Derivation}: By requiring a specified capacity loss over the expected throughput at reference temperature, the rate constants can be back-calculated from the governing equations.
+\end{enumerate}
+
+\subsubsection{Calendar Aging Term}
+The calendar aging term $\alpha_{cal} \cdot e^{\frac{-E_{a,cal}}{R \cdot T(t)}} \cdot e^{b \cdot SOC(t)}$ captures degradation that occurs even when the battery is at rest. The factor $e^{b \cdot SOC(t)}$ models the SOC-dependent acceleration: at elevated SOC, the cathode operates at higher oxidation potentials, promoting parasitic reactions with the electrolyte. This is consistent with manufacturer recommendations to store batteries at 50\% charge rather than fully charged.
+
+\subsection{Parameter Summary}
+Table~\ref{tab:params_submodel2} summarizes the numerical values of all parameters used in the SOH dynamics model. These values are calibrated based on typical smartphone battery specifications and aging characteristics reported in the literature.
+
+\begin{table}[h]
+\centering
+\caption{Parameter values for SOH Dynamics Model}
+\label{tab:params_submodel2}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Parameter} & \textbf{Description} & \textbf{Value} & \textbf{Unit} \\
+\midrule
+\multicolumn{4}{l}{\textit{Calendar Aging Parameters}} \\
+$\alpha_{cal}$ & Calendar aging rate factor & $4.17 \times 10^{-7}$ & s$^{-1}$ \\
+$E_{a,cal}$ & Calendar aging activation energy & 22.4 & kJ/mol \\
+\midrule
+\multicolumn{4}{l}{\textit{Cycle Aging Parameters}} \\
+$\beta_{cyc}$ & Cycle aging rate factor & $5.0 \times 10^{-5}$ & Ah$^{-1}$ \\
+$E_{a,cyc}$ & Cycle aging activation energy & 30.0 & J/mol \\
+\midrule
+\multicolumn{4}{l}{\textit{Common Parameters}} \\
+$R$ & Universal gas constant & 8.314 & J/(mol$\cdot$K) \\
+$SOH_{threshold}$ & End-of-life threshold & 0.8 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Sub-model III: Power Consumption Model}
+
+The instantaneous power consumption of a smartphone is not determined by a single factor, but rather emerges from the coordinated operation of multiple hardware subsystems. Traditional power models often employ fixed power values or simple linear superposition, neglecting the coupling effects between components and the influence of environmental factors. We propose an \textbf{Advanced Component-Based Power Model} that captures these complex interactions.
+
+\subsection{Modeling Framework and Rationale}
+
+The total power consumption is decomposed into contributions from major hardware subsystems:
+\begin{equation} \label{eq:power_advanced}
+P_{\text{total}}(t) = P_{\text{SoC}}(t) + P_{\text{screen}}(t) + P_{\text{network}}(t) + P_{\text{others}}(t)
+\end{equation}
+
+This decomposition is justified by three considerations:
+\begin{itemize}
+\item \textbf{Modular Architecture}: Modern smartphones employ modular hardware designs where each subsystem (SoC, display, RF module) operates within relatively independent power domains, enabling separate modeling.
+\item \textbf{Verifiability}: Component-level power consumption can be independently measured and validated using professional power analyzers.
+\item \textbf{Extensibility}: The framework readily accommodates new components or hardware-specific adjustments.
+\end{itemize}
+
+\subsection{Component Power Models}
+
+\subsubsection{SoC (CPU/GPU) Power Model}
+
+The System-on-Chip (SoC) exhibits the most significant power variation among all smartphone components. We decompose its power consumption into \textbf{dynamic power} and \textbf{static leakage power}:
+\begin{equation} \label{eq:soc_power}
+P_{\text{SoC}} = P_{\text{dynamic}} \cdot \theta_{\text{throttle}}(T) + P_{\text{leakage}}(T)
+\end{equation}
+
+\subsubsection{Dynamic Power}
+
+Based on CMOS circuit power theory, dynamic power consumption follows:
+\begin{equation}
+P_{\text{dynamic}} = C \cdot V^2 \cdot f
+\end{equation}
+where $C$ denotes the equivalent switching capacitance, $V$ the operating voltage, and $f$ the clock frequency. Modern SoCs employ \textbf{Dynamic Voltage and Frequency Scaling (DVFS)}, where voltage scales approximately linearly with frequency. Consequently, as the CPU utilization rate $u$ increases, both frequency and voltage rise simultaneously, resulting in superlinear power growth:
+\begin{equation} \label{eq:dynamic_power}
+P_{\text{dynamic}} \propto u^{\alpha}, \quad \alpha \approx 2 \sim 3
+\end{equation}
+
+This relationship explains why high-load scenarios (e.g., gaming) consume disproportionately more power than low-load scenarios (e.g., standby)---not only does frequency increase, but voltage rises concurrently, causing power to scale quadratically or higher.
+
+\subsubsection{Temperature-Dependent Leakage Power}
+
+The subthreshold leakage current in semiconductor devices increases exponentially with temperature, following the Arrhenius characteristics of thermally-activated processes:
+\begin{equation} \label{eq:leakage_power}
+P_{\text{leakage}}(T) = P_{\text{leak,0}} \cdot \exp\left[ k_{\text{leak}} \cdot (T - T_{\text{ref}}) \right]
+\end{equation}
+
+This introduces a critical \textbf{electro-thermal coupling effect}: high power consumption leads to elevated temperature, which in turn increases leakage power, forming a positive feedback loop. This mechanism partially explains the rapid battery depletion observed during sustained high-load operations.
+
+\subsubsection{Thermal Throttling Mechanism}
+
+When temperature exceeds a safety threshold, the operating system triggers \textbf{thermal throttling protection}, forcibly reducing CPU frequency:
+\begin{equation}
+\theta_{\text{throttle}}(T) =
+\begin{cases}
+1.0 & T \leq 45\,^{\circ}\text{C} \\
+\max\left(0.5,\, 1.0 - 0.1 \cdot (T - 45)\right) & T > 45\,^{\circ}\text{C}
+\end{cases}
+\end{equation}
+
+Incorporating this mechanism is essential for accurate modeling, as neglecting thermal throttling would lead to overestimated power predictions in high-temperature scenarios.
+
+\subsubsection{Display Screen Power Model}
+
+For OLED displays---the predominant technology in flagship smartphones---power consumption depends on both \textbf{brightness level} and \textbf{display content}:
+\begin{equation} \label{eq:oled_power}
+P_{\text{screen}} = P_{\text{base}} + P_{\text{pixel}} \cdot B \cdot \eta_{\text{content}}
+\end{equation}
+where $B \in [0, 1]$ represents the normalized brightness level and $\eta_{\text{content}}$ denotes the lit pixel ratio reflecting content characteristics.
+
+Unlike LCD technology, OLED is a self-emissive display where black pixels consume no power. Consequently, dark themes ($\eta_{\text{content}}$ approaching zero) can substantially reduce screen power consumption, providing theoretical justification for power-saving display strategies.
+
+\subsubsection{Network Module Power Model}
+
+Network power modeling must account for two key factors: \textbf{connectivity mode} and \textbf{signal quality}.
+\begin{equation} \label{eq:network_advanced}
+P_{\text{network}} = \sum_{m} \mathbb{1}_m \cdot \left( P_{m,\text{idle}} + P_{m,\text{tx}} \cdot \sigma_m \right)
+\end{equation}
+where $\mathbb{1}_m$ is the module activation indicator and $\sigma_m$ is the signal quality correction factor.
+
+When cellular signal strength is weak, the phone must increase RF transmission power to maintain link quality. According to closed-loop power control principles:
+\begin{equation}
+\sigma(s) \propto (s_{\max} - s), \quad s \in \{1, 2, 3, 4\}
+\end{equation}
+
+This explains the phenomenon of rapid battery depletion in weak-signal environments (basements, elevators, etc.)---the RF module power consumption may increase by a factor of 2--3.
+
+\begin{figure}[h] 
+\centering
+\includegraphics[width=14cm]{figures/Fig2_TTE_Drivers.png}
+\caption{Time-to-Empty predictions and power consumption breakdown across different usage scenarios.} 
+\label{fig:tte_drivers}
+\end{figure}
+
+\subsection{Parameter Summary}
+Table~\ref{tab:params_submodel3} summarizes the numerical values of all parameters used in the power consumption model. These values are estimated based on typical smartphone component specifications and power measurement studies.
+
+\begin{table}[h]
+\centering
+\caption{Parameter values for Power Consumption Model}
+\label{tab:params_submodel3}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Parameter} & \textbf{Description} & \textbf{Value} & \textbf{Unit} \\
+\midrule
+\multicolumn{4}{l}{\textit{SoC (CPU/GPU) Parameters}} \\
+$P_{\text{SoC,idle}}$ & Idle power consumption & 0.1 & W \\
+$P_{\text{SoC,max}}$ & Maximum dynamic power & 4.5 & W \\
+$P_{\text{leak,0}}$ & Reference leakage power (25$^\circ$C) & 0.2 & W \\
+$k_{\text{leak}}$ & Leakage temperature coefficient & 0.03 & K$^{-1}$ \\
+\midrule
+\multicolumn{4}{l}{\textit{Display (OLED) Parameters}} \\
+$P_{\text{disp,base}}$ & Driver circuit baseline power & 0.1 & W \\
+$P_{\text{disp,max}}$ & Maximum brightness full-white power & 2.0 & W \\
+\midrule
+\multicolumn{4}{l}{\textit{Network Module Parameters}} \\
+$P_{\text{WiFi,base}}$ & WiFi baseline power & 0.05 & W \\
+$P_{\text{WiFi,tx}}$ & WiFi transmission power & 0.8 & W \\
+$P_{\text{cell,idle}}$ & Cellular idle power & 0.1 & W \\
+$P_{\text{cell,max}}$ & Cellular maximum TX power & 2.5 & W \\
+\midrule
+\multicolumn{4}{l}{\textit{Other Components}} \\
+$P_{\text{GPS}}$ & GPS positioning power & 0.4 & W \\
+$P_{\text{audio}}$ & Audio playback power & 0.2 & W \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Markov Chain User Behavior Model}
+
+\subsubsection{Motivation for Stochastic Behavior Modeling}
+
+User smartphone behavior exhibits the following characteristics:
+\begin{itemize}
+\item \textbf{Stochasticity}: The timing of activity initiation and termination is inherently uncertain.
+\item \textbf{State Dependence}: Current behavior influences subsequent behavior choices (e.g., users tend to rest after gaming).
+\item \textbf{Temporal Dependence}: Behavior patterns vary across different times of day.
+\end{itemize}
+
+Traditional power simulations employ \textbf{fixed power} or \textbf{predetermined power curves}, failing to capture the stochasticity and diversity of real user behavior. To address this limitation, we introduce a \textbf{Discrete-Time Markov Chain (DTMC)} for stochastic user behavior modeling.
+
+\subsubsection{State Space Design}
+
+We abstract user behavior into a finite set of \textbf{discrete states}, each corresponding to a typical usage scenario:
+\begin{equation}
+\mathcal{S} = \{s_1, s_2, \ldots, s_n\}
+\end{equation}
+
+The state space design follows three principles:
+\begin{itemize}
+\item \textbf{Power Differentiation}: Different states should exhibit significantly distinct power characteristics.
+\item \textbf{Behavioral Identifiability}: States should correspond to user-perceivable usage patterns.
+\item \textbf{Coverage Completeness}: The state set should encompass major usage scenarios.
+\end{itemize}
+
+Typical states include: Idle, Reading, Social Browsing, Video Streaming, Gaming, Navigation, and Voice Call. Each state $s_i$ is associated with a \textbf{power configuration vector}, from which instantaneous power is computed using the component-based power model.
+
+\subsubsection{State Transition Probability Matrix}
+
+The core of the Markov chain is the \textbf{state transition probability matrix} $\mathbf{P}$:
+\begin{equation}
+P_{ij} = \Pr(X_{t+1} = s_j \mid X_t = s_i)
+\end{equation}
+The matrix satisfies the row normalization constraint: $\sum_{j} P_{ij} = 1$.
+
+The transition probabilities are designed based on behavioral principles:
+\begin{itemize}
+\item \textbf{Activity Association}: Certain activity transitions are more natural (e.g., Gaming $\rightarrow$ Rest), corresponding to higher transition probabilities.
+\item \textbf{Energy Awareness}: High-power activities tend to transition toward low-power activities, reflecting users' implicit battery management behavior.
+\item \textbf{State Recurrence}: Diagonal elements $P_{ii}$ represent the probability of returning to the same activity type after a transition, capturing habitual usage patterns.
+\end{itemize}
+
+\begin{figure}[h] 
+\centering
+\includegraphics[width=10cm]{figures/Fig7_Transition_Matrix.png}
+\caption{Heatmap visualization of the state transition probability matrix $\mathbf{P}$.} 
+\label{fig:transition_matrix}
+\end{figure}
+
+\subsubsection{State Duration Modeling}
+
+The duration $\tau_i$ of each state follows an \textbf{exponential distribution}:
+\begin{equation}
+\tau_i \sim \text{Exponential}(\lambda_i), \quad \mathbb{E}[\tau_i] = \frac{1}{\lambda_i}
+\end{equation}
+
+The exponential distribution is chosen for three reasons: (1) its memoryless property aligns with the Markov assumption; (2) it requires only a single parameter---the mean duration; (3) it facilitates extension to continuous-time Markov processes.
+
+\subsubsection{User Profile Differentiation}
+
+Behavioral patterns vary significantly across user types. We characterize \textbf{user profiles} by adjusting the transition probability matrix and duration parameters:
+
+\textbf{Heavy Users}:
+\begin{itemize}
+\item Frequent transitions to high-power states (gaming, video)
+\item Extended duration in high-power activities
+\item Minimal idle time
+\end{itemize}
+
+\textbf{Light Users}:
+\begin{itemize}
+\item Prolonged idle and low-power activities (reading)
+\item Infrequent high-power activities with short durations
+\end{itemize}
+
+User profile configuration enables the model to predict differentiated battery performance across user segments, providing a foundation for \textbf{personalized power management strategies}.
+
+\begin{figure}[h] 
+\centering
+\includegraphics[width=14cm]{figures/User_Profile.png}
+\caption{(A) SOC evolution comparison between Heavy User (TTE=9.3h) and Light User (TTE=18.3h). (B) Power consumption patterns showing distinct average power levels } 
+\label{user_profile}
+\end{figure}
+
+\subsubsection{Time-Varying Extension}
+
+User behavior exhibits pronounced \textbf{circadian rhythms}. We extend to a time-varying Markov model where transition probabilities depend on time of day:
+\begin{equation}
+P_{ij}(t) = P_{ij}^{\text{base}} \cdot \mu_j(t)
+\end{equation}
+where $\mu_j(t)$ is a temporal correction factor reflecting diurnal preferences for different activities. For instance, the transition probability to gaming states is significantly higher during evening hours (18:00--23:00) than in the morning, while navigation activities peak during daytime commuting hours.
+
+\subsubsection{Coupling with Battery Model}
+
+The usage scenario sequence generated by the Markov behavior model is converted into a \textbf{dynamic power curve} $P(t)$ through the component-based power model, which subsequently drives the circuit equations in Sub-model I:
+\begin{equation*}
+\text{User Behavior} \xrightarrow{\text{Markov}} \text{Scenario Sequence} \xrightarrow{\text{Power Model}} P(t) \xrightarrow{\text{Circuit Eq.}} I(t), T(t) ,SOC,SOH
+\end{equation*}
+
+This establishes a complete coupling chain from the \textbf{user behavior layer} to the \textbf{electrochemical layer}, endowing the battery life prediction framework with the capability to model user behavior uncertainty.
+
+\section{Correction and Contrast of Sub-Models}
+
+\subsection{Correction with Evaporation Heat Transfer}
+
+\subsection{Contrast of Two Sub-Models}
+
+
+\section{Model Analysis and Sensitivity Analysis}
+\subsection{The Influence of Different Bathtubs}
+
+
+\subsubsection{Different Volumes of Bathtubs}
+
+\subsection{Impact of Usage Patterns and Temperature on Battery Lifespan}
+
+To investigate the sensitivity of battery cycle life to usage patterns and ambient temperature, we simulated discharge cycles under three representative scenarios: mild daily use (2W load at 25°C), intensive gaming (6W load at 25°C), and winter outdoor use (3W load at -10°C). Figure~\ref{fig:cycle_life} presents the estimated cycle life until SOH reaches 80\%.
+
+\begin{figure}[h] 
+\centering
+\includegraphics[width=12cm]{figures/Analysis_CycleLife.png}
+\caption{Impact of discharge scenarios on battery cycle life.} 
+\label{fig:cycle_life}
+\end{figure}
+
+The results reveal two important insights:
+
+\begin{itemize}
+\item \textbf{Usage intensity has limited impact on long-term SOH.} Despite a threefold difference in power consumption between mild use (2W) and gaming (6W), the estimated cycle life differs by less than 1\% (580 vs. 583 cycles). This counterintuitive result arises because while high-power usage accelerates instantaneous aging, it also shortens discharge duration, resulting in similar cumulative degradation per cycle.
+
+\item \textbf{Ambient temperature dominates long-term aging.} The Arrhenius-type temperature dependence in both calendar and cycle aging terms causes significant variation with temperature. At -10°C, the reduced reaction kinetics extend the estimated cycle life to 601 cycles---a 3.6\% improvement over room temperature operation. Conversely, elevated temperatures (e.g., 35--40°C) would substantially accelerate degradation, potentially reducing cycle life by 20--30\%.
+\end{itemize}
+
+These findings suggest that for users concerned about long-term battery health, \textbf{avoiding prolonged exposure to high temperatures} (e.g., not leaving the phone in direct sunlight or hot cars) is more impactful than moderating usage intensity. This insight directly informs our optimization recommendations in the following section.
+
+\section{Strength and Weakness}
+\subsection{Strengths}
+\begin{itemize}
+\item \textbf{Physically Grounded Framework}: Our model is built upon well-established electrochemical principles, including the Th\'evenin equivalent circuit model, Arrhenius kinetics, and thermodynamic energy balance equations, ensuring physical consistency and interpretability.
+
+\item \textbf{Multi-Physics Coupling}: The framework integrates electrical, thermal, and electrochemical aging dynamics into a unified system of coupled differential equations, capturing critical feedback loops such as the electro-thermal coupling between Joule heating and leakage power.
+
+\item \textbf{Comprehensive Aging Model}: By incorporating both calendar aging and cycle aging mechanisms based on the Wang framework, our SOH dynamics model accounts for degradation under both active usage and idle storage conditions.
+
+\item \textbf{Realistic User Behavior Modeling}: The Markov chain-based user behavior model introduces stochasticity and state dependence into power demand simulation, supporting user profile differentiation and time-varying transition probabilities.
+
+\item \textbf{Component-Level Power Decomposition}: The power model decomposes total consumption into SoC, display, network, and baseline components, facilitating independent validation and targeted optimization recommendations.
+\end{itemize}
+
+\subsection{Weaknesses}
+\begin{itemize}
+\item \textbf{Parameter Data Sources}: Most model parameters are derived from literature and empirical life experience rather than direct experimental measurements, which may limit the model's accuracy for specific battery chemistries.
+
+\item \textbf{Simplified Equivalent Circuit}: The Th\'evenin model with a single internal resistance neglects dynamic impedance effects such as charge transfer kinetics and diffusion polarization, which become significant under rapid load transients.
+
+\item \textbf{Markov Model Limitations}: The memoryless property may not fully capture user habits with longer temporal correlations, and the transition probability matrix requires empirical calibration from real user data.
+\end{itemize}
+
+\section{Further Discussion}
+\newpage
+
+% 参考文献（手动编写，避免biblatex冲突）
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{Reference}
+
+\bibitem{1} 基于等效电路模型的动力电池SOC估计方法综述
+\bibitem{2} M. Chen and G. A. Rincon-Mora, "Accurate electrical battery model capable of predicting runtime and I-V performance," in IEEE Transactions on Energy Conversion, vol. 21, no. 2, pp. 504-511, June 2006, doi: 10.1109/TEC.2006.874229.
+\bibitem{3} 锂离子电池健康状态估计的特征提取：方法与应用
+\bibitem{5} A holistic aging model for Li(NiMnCo)O2 based 18650 lithium-ion
+
+\end{thebibliography}
+
+\newpage
+
+% 附录
+\begin{appendices}
+\section{First appendix}
+In addition, your report must include a letter to the Chief Financial Officer (CFO) of the Goodgrant Foundation, Mr. Alpha Chiang, that describes the optimal investment strategy, your modeling approach and major results, and a brief discussion of your proposed concept of a return-on-investment (ROI). This letter should be no more than two pages in length.
+
+Here are simulation programmes we used in our model as follow.\\
+
+\textbf{\textcolor[rgb]{0.98,0.00,0.00}{Input matlab source:}}
+% 注释掉找不到的代码文件，避免编译错误（用户可自行恢复，需上传对应文件到code文件夹）
+% \lstinputlisting[language=Matlab]{./code/mcmthesis-matlab1.m}
+\textit{Matlab code is omitted (upload the file to code folder to display)}.
+
+\section{Second appendix}
+some more text \textcolor[rgb]{0.98,0.00,0.00}{\textbf{Input C++ source:}}
+% \lstinputlisting[language=C++]{./code/mcmthesis-sudoku.cpp}
+\textit{C++ code is omitted (upload the file to code folder to display)}.
+\end{appendices}
+
+\newpage
+% 简化页码设置，避免Overleaf冲突
+\newcounter{lastpage}
+\setcounter{lastpage}{\value{page}}
+\thispagestyle{empty} 
+
+\section*{Report on Use of AI}
+\begin{enumerate}
+\item OpenAI ChatGPT (Nov 5, 2023 version, ChatGPT-4,) 
+\begin{description}
+\item[Query1:] <insert the exact wording you input into the AI tool> 
+\item[Output:] <insert the complete output from the AI tool>
+\end{description}
+\item OpenAI Ernie (Nov 5, 2023 version, Ernie 4.0) 
+\begin{description}
+\item[Query1:] <insert the exact wording of any subsequent input into the AI tool> 
+\item[Output:] <insert the complete output from the second query>
+\end{description}
+\item Github CoPilot (Feb 3, 2024 version) 
+\begin{description}
+\item[Query1:] <insert the exact wording you input into the AI tool> 
+\item[Output:] <insert the complete output from the AI tool>
+\end{description}
+\item Google Bard (Feb 2, 2024 version) 
+\begin{description}
+\item[Query1:] <insert the exact wording of your query> 
+\item[Output:] <insert the complete output from the AI tool>
+\end{description}
+\end{enumerate}
+
+% 重置页码
+\clearpage
+\setcounter{page}{\value{lastpage}}
+
+\end{document}
