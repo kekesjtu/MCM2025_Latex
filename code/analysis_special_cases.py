@@ -133,45 +133,148 @@ def estimate_cycle_life(temp_c, load_power_w):
     # 寿命终止于 80% SOH (即 0.2 的损耗预算)
     return 0.2 / loss_per_cycle
 
-def analyze_aging_factors():
-    print("Running Analysis 2: Cycle Life Predictions (Discharge Impact)...")
+
+def estimate_cycle_life_markov(temp_c, user_type='default'):
+    """
+    使用马尔可夫链模拟动态用户行为的循环寿命估算
     
-    # 定义对比场景 (只关注放电)
-    # 1C 约等于 4V * 4A = 16W (瞬间峰值)，平均约 12W
-    # 0.2C 约等于 3W
+    Parameters:
+    -----------
+    temp_c : float
+        环境温度 (°C)
+    user_type : str
+        用户类型: 'default', 'heavy', 'light'
+    
+    Returns:
+    --------
+    cycles : float
+        估计循环寿命
+    """
+    from markov_models import MarkovScenarioModel
+    
+    T_k = 273.15 + temp_c
+    battery = LiIonBattery(T_env=T_k)
+    power_model = AdvancedPowerModel()
+    
+    # 根据用户类型配置马尔可夫模型
+    if user_type == 'heavy':
+        P = MarkovScenarioModel.get_heavy_user_matrix()
+        durations = MarkovScenarioModel.get_heavy_user_durations()
+    elif user_type == 'light':
+        P = MarkovScenarioModel.get_light_user_matrix()
+        durations = MarkovScenarioModel.get_light_user_durations()
+    else:
+        P = None
+        durations = None
+    
+    markov = MarkovScenarioModel(transition_matrix=P, state_durations=durations)
+    markov.initialize(seed=42)
+    
+    # 状态: [SOC=100%, T, SOH=100%]
+    state = np.array([1.0, T_k, 1.0])
+    dt = 2.0
+    t = 0
+    soh_start = state[2]
+    
+    # 动态功耗放电
+    while state[0] > 0.001:
+        # 马尔可夫链决定当前场景
+        scenario_name, _ = markov.step(dt)
+        cfg = SCENARIOS.get(scenario_name, SCENARIOS['Idle'])
+        power = power_model.calculate_power(t, state, cfg)
+        
+        new_state, I, V, ok = step_physics(battery, t, state, dt, power)
+        if not ok or V < 2.75: break
+        state = new_state
+        t += dt
+    
+    soh_end = state[2]
+    loss_discharge = soh_start - soh_end
+    loss_per_cycle = loss_discharge + 1e-7
+    
+    if loss_per_cycle <= 0: return 9999
+    return 0.2 / loss_per_cycle
+
+
+def analyze_aging_factors():
+    """
+    分析6种场景对电池循环寿命的影响:
+    1. 持续游戏 (25°C)
+    2. 持续轻度使用 (25°C) 
+    3. 长期低温使用 (-10°C)
+    4. 长期高温使用 (35°C)
+    5. 轻度用户动态使用 (25°C)
+    6. 重度用户动态使用 (25°C)
+    """
+    print("Running Analysis 2: Cycle Life Predictions (6 Scenarios)...")
+    
+    # 获取Gaming和Reading场景的功率
+    power_model = AdvancedPowerModel()
+    dummy_state = np.array([0.5, 298.15, 1.0])
+    
+    gaming_power = power_model.calculate_power(0, dummy_state, SCENARIOS['Gaming_Heavy'])
+    reading_power = power_model.calculate_power(0, dummy_state, SCENARIOS['Reading_Dark'])
+    
+    print(f"  Gaming Power: {gaming_power:.2f}W, Reading Power: {reading_power:.2f}W")
+    
+    # 6种场景配置
     scenarios = [
-        {'name': 'Mild Use (25°C)',  'temp': 25, 'power': 2.0},  # 网页浏览
-        {'name': 'Gaming (25°C)',    'temp': 25, 'power': 6.0},  # 游戏 (高倍率)
-        {'name': 'Winter Use (-10°C)','temp': -10,'power': 3.0}, # 低温 (虽然化学慢，但阻抗大可能导致局部析锂，但在此模型中主要表现为日历老化减缓)
+        # 场景1: 持续游戏
+        {'name': 'Gaming\n(25°C)', 'type': 'constant', 'temp': 25, 'power': gaming_power, 'color': '#e74c3c'},
+        # 场景2: 持续轻度使用
+        {'name': 'Reading\n(25°C)', 'type': 'constant', 'temp': 25, 'power': reading_power, 'color': '#2ecc71'},
+        # 场景3: 低温使用 (轻度功耗)
+        {'name': 'Low Temp\n(-10°C)', 'type': 'constant', 'temp': -10, 'power': 2.5, 'color': '#3498db'},
+        # 场景4: 高温使用 (轻度功耗)
+        {'name': 'High Temp\n(35°C)', 'type': 'constant', 'temp': 35, 'power': 2.5, 'color': '#e67e22'},
+        # 场景5: 轻度用户动态
+        {'name': 'Light User\n(Dynamic)', 'type': 'markov', 'temp': 25, 'user': 'light', 'color': '#27ae60'},
+        # 场景6: 重度用户动态
+        {'name': 'Heavy User\n(Dynamic)', 'type': 'markov', 'temp': 25, 'user': 'heavy', 'color': '#c0392b'},
     ]
     
     names = []
     cycles_list = []
+    colors = []
     
     for case in scenarios:
-        cycles = estimate_cycle_life(case['temp'], case['power'])
+        if case['type'] == 'constant':
+            cycles = estimate_cycle_life(case['temp'], case['power'])
+        else:  # markov
+            cycles = estimate_cycle_life_markov(case['temp'], case['user'])
+        
         names.append(case['name'])
         cycles_list.append(cycles)
-        print(f"  -> {case['name']:<20} : Est. {int(cycles)} cycles")
-        
-    # 绘图
-    plt.figure(figsize=(9, 6))
-    # 颜色映射：绿->黄->红
-    colors = ['#2ecc71', '#f1c40f', '#e74c3c', '#3498db']
-    bars = plt.bar(names, cycles_list, color=colors, alpha=0.85, width=0.6)
+        colors.append(case['color'])
+        print(f"  -> {case['name'].replace(chr(10), ' '):<25} : Est. {int(cycles)} cycles")
     
-    plt.ylabel('Estimated Cycles (to 80% SOH)')
-    plt.title('Impact of Discharge Scenarios on Battery Life')
+    # 绘图
+    plt.figure(figsize=(12, 6))
+    bars = plt.bar(names, cycles_list, color=colors, alpha=0.85, width=0.65, edgecolor='black', linewidth=0.8)
+    
+    plt.ylabel('Estimated Cycles (to 80% SOH)', fontsize=12)
+    plt.xlabel('Usage Scenario', fontsize=12)
+    plt.title('Impact of Usage Patterns and Temperature on Battery Cycle Life', fontsize=14, fontweight='bold')
     plt.grid(axis='y', linestyle='--', alpha=0.5)
     
     # 在柱子上标数值
     for bar in bars:
         h = bar.get_height()
-        plt.text(bar.get_x()+bar.get_width()/2, h + 10, f"{int(h)}", 
-                 ha='center', fontweight='bold')
-        
+        plt.text(bar.get_x() + bar.get_width()/2, h + 15, f"{int(h)}", 
+                 ha='center', fontweight='bold', fontsize=11)
+    
+    # 添加分组标注
+    plt.axvline(x=1.5, color='gray', linestyle=':', alpha=0.5)
+    plt.axvline(x=3.5, color='gray', linestyle=':', alpha=0.5)
+    
+    plt.text(0.5, max(cycles_list)*0.95, 'Constant Load', ha='center', fontsize=9, style='italic', alpha=0.7)
+    plt.text(2.5, max(cycles_list)*0.95, 'Temperature Effect', ha='center', fontsize=9, style='italic', alpha=0.7)
+    plt.text(4.5, max(cycles_list)*0.95, 'Dynamic Profile', ha='center', fontsize=9, style='italic', alpha=0.7)
+    
     plt.tight_layout()
     plt.savefig(f"{OUTPUT_DIR}/Analysis_CycleLife.png", dpi=300)
+    plt.savefig(f"figures/Analysis_CycleLife.png", dpi=300)
+    print(f"  Saved to {OUTPUT_DIR}/Analysis_CycleLife.png and figures/Analysis_CycleLife.png")
 
 if __name__ == "__main__":
     analyze_low_temp_performance()

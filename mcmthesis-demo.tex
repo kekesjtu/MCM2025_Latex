@@ -20,6 +20,7 @@
 \usepackage{listings}   % 代码列表（附录需要）
 \usepackage{geometry}   % 页面布局适配
 \usepackage{xcolor}     % 颜色支持
+\usepackage{float}      % 图片位置控制，支持[H]强制定位
 \usepackage{fancyhdr}   % 新增：加载页眉页脚宏包，用于覆盖模板默认页眉（删除#）
 % 移除 biblatex（与手动参考文献 thebibliography 冲突）
 
@@ -76,7 +77,7 @@ This unpredictability stems from the fact that battery depletion is not a linear
 
 Furthermore, these electrical loads operate within a physical and chemical environment. External factors, particularly ambient temperature, significantly alter internal resistance and electrochemical efficiency. Simultaneously, the battery itself is not a static reservoir; its capacity fades due to aging cycles and charging habits. To address these inconsistencies, we cannot rely on simple statistical correlations. Instead, we require a mechanistic understanding of how energy flows through the system, necessitating a continuous-time mathematical framework that links physical usage patterns to the chemical reality of the battery.
 
-\begin{figure}[h] 
+\begin{figure}[H] 
 \centering
 \includegraphics[width=14cm]{figures/海报.png}
 \caption{Illustration of smartphone battery consumption factors and challenges.} 
@@ -104,7 +105,7 @@ To systematically formulate practical recommendations for mitigating smartphone 
 \item \textbf{Task 4: Sensitivity Analysis and Policy Optimization}. Finally, we conducted a comprehensive sensitivity analysis to evaluate the model's robustness against variations in modeling assumptions, parameter values, and fluctuations in usage patterns. Based on these insights, we derived optimal power management strategies for operating systems and actionable usage recommendations for users to maximize battery longevity.
 \end{enumerate}
 
-\begin{figure}[h] 
+\begin{figure}[H] 
 \centering
 \includegraphics[width=14cm]{figures/battery_workflow.png}
 \caption{Overall modeling workflow for smartphone battery performance prediction} 
@@ -229,7 +230,7 @@ Substituting Equation \eqref{eq:voltage} into Equation \eqref{eq:power}, we obta
 I(t) = \frac{V_{oc}(SOC) - \sqrt{V_{oc}^2(SOC) - 4 R_{\text{int}} P(t)}}{2 R_{\text{int}}}
 \end{equation}
 
-\begin{figure}[h] 
+\begin{figure}[H] 
 \centering
 \includegraphics[width=8cm]{figures/circuit.png}
 \caption{circuit} 
@@ -357,28 +358,13 @@ The first term captures calendar aging (time-dependent degradation at rest), whi
 
 \subsection{Model Parameters}
 
-\subsubsection{Power-Law Factor $\gamma$}
-The power-law exponent $\gamma$ is adopted from Wang's empirical findings. The value is notably close to $0.5$ (i.e., a square-root relationship $\sqrt{t}$), which has a clear physical interpretation: it indicates that SEI layer growth is primarily \textbf{diffusion-controlled}. As the SEI film thickens, lithium-ion penetration becomes increasingly difficult, causing the aging rate to gradually decelerate over time. This sublinear damage accumulation ($\gamma < 1$) is characteristic of capacity fade dominated by SEI growth rather than mechanical degradation.
+\textbf{Power-Law Factor $\gamma$.} The exponent $\gamma \approx 0.5$ (square-root relationship) indicates SEI layer growth is primarily diffusion-controlled. As the SEI film thickens, lithium-ion penetration becomes increasingly difficult, causing the aging rate to decelerate over time. This sublinear damage accumulation is characteristic of capacity fade dominated by SEI growth.
 
-\subsubsection{Activation Energy $E_a$}
-For the activation energy parameters, we select values appropriate for Lithium-Cobalt-Oxide (LCO) or NMC chemistry commonly used in smartphone batteries, which are more temperature-sensitive than the LiFePO4 cells in Wang's original study:
-\begin{itemize}
-\item Calendar aging activation energy $E_{a,cal} = 22.4$ kJ/mol falls within the typical range for lithium-ion calendar degradation.
-\item Cycle aging activation energy $E_{a,cyc} = 30.0$ kJ/mol reflects the higher activation barrier for cycling-induced degradation.
-\end{itemize}
-These Arrhenius-type temperature dependencies imply that for every 10$^\circ$C temperature increase, the aging rate increases by approximately $1.3\times$ to $2\times$, consistent with the empirical observation that batteries degrade faster in summer than in winter. The calibrated rate constants are $\alpha_{cal} = 4.17 \times 10^{-7}$ s$^{-1}$ and $\beta_{cyc} = 5.0 \times 10^{-5}$ Ah$^{-1}$.
+\textbf{Activation Energy $E_a$.} For smartphone LCO/NMC batteries, we adopt $E_{a,cal} = 22.4$ kJ/mol for calendar aging and $E_{a,cyc} = 30.0$ kJ/mol for cycle aging. These Arrhenius-type dependencies imply that for every 10$^\circ$C temperature increase, the aging rate increases by approximately $1.3\times$ to $2\times$---consistent with the observation that batteries degrade faster in summer.
 
-\subsubsection{Rate Constant Calibration}
-Since the pre-exponential factors are cell-specific, we calibrate $\alpha_{cal}$ and $\beta_{cyc}$ using an inverse-problem approach based on industry specifications:
-\begin{enumerate}
-\item \textbf{Target lifetime}: A typical smartphone battery reaches 80\% SOH after 500--800 complete cycles. 
-\item \textbf{Ampere-hour throughput}: Given the nominal capacity, the total ampere-hour throughput over the battery lifetime can be estimated.
-\item \textbf{Derivation}: By requiring a specified capacity loss over the expected throughput at reference temperature, the rate constants can be back-calculated from the governing equations.
-\end{enumerate}
+\textbf{Rate Constants.} The pre-exponential factors are calibrated using industry specifications: a typical smartphone battery reaches 80\% SOH after 500--800 complete cycles. The resulting values are $\alpha_{cal} = 4.17 \times 10^{-7}$ s$^{-1}$ and $\beta_{cyc} = 5.0 \times 10^{-5}$ Ah$^{-1}$.
 
-\subsubsection{Calendar Aging Term}
-The calendar aging term $\alpha_{cal} \cdot e^{\frac{-E_{a,cal}}{R \cdot T(t)}} \cdot e^{b \cdot SOC(t)}$ captures degradation that occurs even when the battery is at rest. The factor $e^{b \cdot SOC(t)}$ models the SOC-dependent acceleration: at elevated SOC, the cathode operates at higher oxidation potentials, promoting parasitic reactions with the electrolyte. This is consistent with manufacturer recommendations to store batteries at 50\% charge rather than fully charged.
-
+\textbf{Calendar Aging Term.} The factor $e^{b \cdot SOC(t)}$ models SOC-dependent acceleration: at elevated SOC, the cathode operates at higher oxidation potentials, promoting parasitic reactions with the electrolyte. This explains manufacturer recommendations to store batteries at 50\% charge rather than fully charged.
 
 
 \section{Sub-model III: Power Consumption Model}
@@ -512,15 +498,6 @@ The transition probabilities are designed based on behavioral principles:
 \item \textbf{State Recurrence}: Diagonal elements $P_{ii}$ represent the probability of returning to the same activity type after a transition, capturing habitual usage patterns.
 \end{itemize}
 
-\begin{figure}[h] 
-\centering
-\includegraphics[width=10cm]{figures/Fig7_Transition_Matrix.png}
-\caption{Heatmap visualization of the state transition probability matrix $\mathbf{P}$.} 
-\label{fig:transition_matrix}
-\end{figure}
-
-The transition matrix visualization in Figure~\ref{fig:transition_matrix} reveals several important behavioral patterns. The high diagonal probabilities ($>$0.3) indicate that users tend to persist in their current activity, reflecting the ``stickiness'' of usage states. Off-diagonal elements capture the natural activity flow: for instance, gaming frequently transitions to idle (users rest after intensive sessions), while video streaming often transitions to social browsing (content-switching behavior). These patterns, derived from empirical user behavior studies, ensure that our Markov model generates realistic power demand trajectories rather than random fluctuations.
-
 \subsubsection{State Duration Modeling}
 
 The duration $\tau_i$ of each state follows an \textbf{exponential distribution}:
@@ -570,62 +547,136 @@ This establishes a complete coupling chain from the \textbf{user behavior layer}
 
 \subsection{State Variable Analysis under Simple Power Consumption in the Equivalent Circuit Model}
 
-%说明我们等效电路模型做出来的单次放电SOC、V、I、T的变化趋势是符合物理逻辑的
-\begin{figure}[h] 
+% 说明我们等效电路模型做出来的单次放电SOC、V、I、T的变化趋势是符合物理逻辑的
+To validate the physical consistency of our equivalent circuit model, we analyze the state variable evolution during a single discharge cycle under a gaming scenario. Figure~\ref{fig:system_dynamics} presents the simulation results.
+
+% 子图(A)(B)分析：SOC与电压
+\textbf{(A) SOC Dynamics.} The SOC exhibits a nearly linear decay from 100\% to depletion over 3.43 hours. This quasi-linear behavior is expected under constant power loading: according to Eq.~\ref{eq:soc}, SOC depletion rate is proportional to discharge current, which remains approximately constant when power demand is stable.
+
+\textbf{(B) Voltage Characteristics.} The terminal voltage shows the characteristic nonlinear profile of lithium-ion batteries. Near the end of discharge, voltage drops precipitously due to two compounding effects: the OCV ``toe'' region at low SOC and the sharply increasing internal resistance ($f(SOC) \to 3$, Eq.~\ref{eq:soc_factor}).
+
+% 子图(C)(D)分析：温度与功耗
+\textbf{(C) Thermal Behavior.} The battery temperature rises rapidly initially, then stabilizes at approximately 48$^\circ$C as Joule heating balances convective dissipation (Eq.~\ref{eq:thermal}).
+
+\textbf{(D) Electro-Thermal Coupling.} The initial power spike followed by gradual decline reflects the \textbf{electro-thermal feedback}: at cold-start, higher internal resistance (Arrhenius effect, Eq.~\ref{eq:arrhenius}) demands higher current; as the battery warms, resistance decreases and efficiency improves.
+
+\begin{figure}[H] 
 \centering
 \includegraphics[width=14cm]{figures/Fig1_System_Dynamics.png}
-\caption{Time-to-Empty predictions and power consumption breakdown across different usage scenarios: (A) Battery life comparison; (B) Power consumption by component; (C) Signal strength sensitivity; (D) Brightness sensitivity.} 
+\caption{System dynamics under a gaming scenario (TTE: 3.43h): (A) SOC decay; (B) Terminal voltage; (C) Temperature evolution; (D) Power consumption profile.}
 \label{fig:system_dynamics}
 \end{figure}
 
 \subsection{Results and Analysis of Smartphone Component Power Models}
 
 % 说明我们建模后各个功耗部件的功耗值是符合一般智能手机的估计值的，并且更进一步地在典型使用场景下控制某些因素的影响，比如信号强度和亮度，发现这两个条件对于耗电量的影响相当显著。
-\begin{figure}[h] 
+To validate the component-based power model, we simulate Time-to-Empty (TTE) across eight representative usage scenarios and analyze the power breakdown by component. Figure~\ref{fig:tte_drivers} presents the results.
+
+% 子图(A)(B)分析：不同场景下的电池寿命与功耗分解
+\textbf{(A) Scenario Comparison.} The TTE varies dramatically across scenarios: Idle mode achieves 24.6 hours while Gaming depletes the battery in only 3.4 hours---a 7$\times$ difference. This range aligns with typical smartphone specifications, validating our power model's magnitude.
+
+\textbf{(B) Power Breakdown.} The stacked bar chart reveals distinct power signatures: Gaming is dominated by CPU/GPU (4.5W), Navigation by GPS (2.9W total), and Video Streaming by Display (2.5W). This decomposition enables targeted optimization---e.g., reducing display brightness has minimal impact during Gaming but significant effect during Video viewing.
+
+% 子图(C)(D)分析：信号强度与亮度的敏感性
+\textbf{(C) Signal Strength Sensitivity.} During Video Streaming, TTE increases from 7.1h (1 bar) to 8.1h (4 bars)---a 14\% improvement. This quantifies the power penalty of weak cellular signals, where the RF module must boost transmission power to maintain connectivity.
+
+\textbf{(D) Brightness Sensitivity.} Screen brightness exhibits even stronger impact: during Social Browsing, reducing brightness from 100\% to 20\% extends TTE from 8.3h to 14.8h---a 78\% improvement. This finding supports the recommendation to use dark mode and auto-brightness for power-conscious users.
+
+\begin{figure}[H] 
 \centering
-\includegraphics[width=14cm]{output/Fig2_TTE_Drivers.png}
+\includegraphics[width=14cm]{figures/Fig2_TTE_Drivers.png}
 \caption{Time-to-Empty predictions and power consumption breakdown across different usage scenarios: (A) Battery life comparison; (B) Power consumption by component; (C) Signal strength sensitivity; (D) Brightness sensitivity.} 
 \label{fig:tte_drivers}
 \end{figure}
 
-\subsection{Markov chain simulation results}
+\subsection{Markov Chain Simulation Results}
 
 % 说明功耗在基于用户使用模式下进一步变化而非保持在一个典型场景（比如看视屏）不变时，对于耗电量的影响。并且用一个功率恒等于用户使用模式的稳态均值功率的负载和动态切换用户使用模式的情况对比，说明两者的即使在平均角度下耗电量相同，但是耗完电的时间不一定相同。
-\begin{figure}[h] 
+To capture realistic power demand variability, we employ the Markov chain user behavior model to generate stochastic usage trajectories. Figure~\ref{fig:markov_simulation} illustrates a representative simulation over one complete discharge cycle.
+
+% 子图(A)(B)(C)分析：动态功耗曲线与温度响应
+\textbf{(A) SOC Evolution.} Unlike the smooth decay in constant-power scenarios, the Markov-driven SOC curve exhibits varying slopes corresponding to different activity intensities. The TTE of 8.77 hours reflects a mixed-use profile---longer than pure Gaming (3.4h) but shorter than pure Idle (24.6h).
+
+\textbf{(B-C) Power and Temperature Dynamics.} Power fluctuates between 1W and 3.5W with 41 state transitions. The temperature shows corresponding thermal oscillations, rising during high-power activities and cooling during idle periods.
+
+\textbf{(D-E) Scenario Distribution.} The timeline reveals stochastic user behavior: Video Streaming dominates at 30.0\%, followed by Reading at 19.4\% and Navigation at 14.5\%. This distribution produces realistic power patterns that static models cannot capture.
+
+\textbf{Implications.} The Markov model demonstrates that identical average power does not guarantee identical TTE due to nonlinear coupling between power, temperature, and internal resistance.
+
+\begin{figure}[H] 
 \centering
 \includegraphics[width=14cm]{figures/Fig5_Markov_Simulation.png}
-\caption{Markov chain-based user behavior simulation demonstrating stochastic power demand profiles. The figure illustrates how the transition between different usage states (Gaming, Video, Social, etc.) generates realistic, time-varying power consumption patterns.} 
+\caption{Markov chain-based user behavior simulation demonstrating stochastic power demand profiles.} 
 \label{fig:markov_simulation}
 \end{figure}
 
+% 不同用户策略对比分析
+\textbf{User Profile Differentiation.} We compare two user profiles: a Heavy User with frequent gaming and navigation, and a Light User dominated by reading and idle. Figure~\ref{user_profile} presents the results.
+
+The Heavy User averages 4.73W with TTE of 3.9 hours, while the Light User averages 1.45W achieving 12.9 hours---a 3.3$\times$ difference. Panel (A) shows distinct SOC decay: the Heavy User drops steeply during gaming bursts, while the Light User descends gradually. Panel (B) reveals power patterns: Heavy Users spike to 6-7W, while Light Users rarely exceed 2W. This differentiation enables targeted recommendations: Heavy Users benefit from thermal management, Light Users from display optimization.
+
+\begin{figure}[H] 
+\centering
+\includegraphics[width=14cm]{figures/User_Profile.png}
+\caption{User behavior profile comparison: (A) SOC evolution for Heavy User (TTE=3.9h, avg. 4.73W) versus Light User (TTE=12.9h, avg. 1.45W); (B) Power consumption patterns showing distinct intensity levels and variability.} 
+\label{user_profile}
+\end{figure}
 
 \section{Sensitivity Analysis Framework}
 
 \subsection{Initial SOH Sensitivity Analysis}
 
+Battery aging degrades usable capacity through SOH decline. Figure~\ref{fig:sens_soh} quantifies how initial SOH affects TTE across three usage scenarios.
+
+\textbf{Linear Degradation.} TTE decreases approximately linearly with SOH across all scenarios. At SOH=80\% (end-of-life threshold), Gaming yields 2.7h vs 3.3h at SOH=100\%, a 18\% reduction. Reading shows similar proportional decline from 22.3h to 17.5h.
+
+\textbf{Scenario Independence.} The relative TTE reduction is consistent across scenarios: approximately 50\% TTE loss at SOH=50\% regardless of usage intensity. This linearity arises from the effective capacity formula $Q_{eff} = Q_{nom} \cdot SOH \cdot \eta(T)$, where SOH directly scales available energy.
+
+\textbf{Implication.} Users with aged batteries experience predictable performance degradation. A phone at 80\% SOH delivers roughly 80\% of its original runtime---confirming the intuitive expectation that battery capacity directly determines endurance.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=11cm]{figures/Analysis_SOH_Sensitivity.png}
+\caption{TTE sensitivity to initial SOH across usage scenarios. Dashed line indicates EOL threshold at 80\% SOH.}
+\label{fig:sens_soh}
+\end{figure}
 \subsection{Initial Temperature Sensitivity Analysis}
 
-\begin{figure}[h]
+% V-SOC曲线分析
+Ambient temperature significantly impacts battery discharge characteristics. Figure~\ref{fig:sens_temp} shows that V-SOC curves shift downward at lower temperatures due to increased internal resistance (Arrhenius effect, Eq.~\ref{eq:arrhenius}). The residual SOC at cutoff increases from 0.9\% (25$^\circ$C) to 4.1\% (-20$^\circ$C), indicating approximately 4\% capacity loss at extreme cold---explaining rapid battery depletion in winter.
+
+\begin{figure}[H]
 \centering
-\includegraphics[width=12cm]{figures/Analysis_Temperature.png}
-\caption{Temperature sensitivity of battery discharge characteristics. At lower ambient temperatures (-20°C to 0°C), the open-circuit voltage decreases more rapidly and the battery reaches the cut-off threshold (2.75V) at higher remaining SOC, indicating reduced effective capacity. At 25°C, the battery achieves optimal performance with minimal capacity loss (End: 0.9\%).}
+\includegraphics[width=12cm]{figures/Analysis_Temperature1.png}
+\caption{V-SOC curves at different temperatures. Lower temperatures cause voltage depression and reduce effective capacity.}
 \label{fig:sens_temp}
 \end{figure}
 
-\begin{figure}[h] 
+% TTE-温度关系曲线分析
+Figure~\ref{fig:tte_temp} reveals a non-monotonic TTE-temperature relationship: (1) \textbf{Low temperature} ($T < 0^\circ$C): TTE increases sharply with temperature due to $\eta(T)$ efficiency loss; (2) \textbf{Plateau} ($0$--$20^\circ$C): TTE remains constant at optimal conditions; (3) \textbf{High temperature} ($T > 20^\circ$C): TTE improves further as reduced internal resistance lowers losses, with thermal throttling effects at extreme heat.
+
+\begin{figure}[H]
 \centering
-\includegraphics[width=14cm]{figures/User_Profile.png}
-\caption{(A) SOC evolution comparison between Heavy User (TTE=3.7h) and Light User (TTE=13.2h). (B) Power consumption patterns showing distinct average power levels } 
-\label{user_profile}
+\includegraphics[width=10cm]{figures/Analysis_Tenperature2.png}
+\caption{TTE versus ambient temperature under gaming scenario, showing three distinct regimes.}
+\label{fig:tte_temp}
 \end{figure}
 
 \subsection{Impact of Usage Patterns and Temperature on Battery Lifespan}
 
+% 分析6种场景对电池循环寿命的影响
+To evaluate long-term battery health, we estimate cycle life under six scenarios. Figure~\ref{fig:cycle_life} presents the results.
 
-\begin{figure}[h] 
+\textbf{Usage Pattern Effect.} The difference between Gaming and Reading at 25$^\circ$C is minimal: 810 vs 798 cycles. Gaming's higher aging rate is offset by shorter operation time per cycle.
+
+\textbf{Temperature Dominance.} Low temperature at -10$^\circ$C dramatically extends cycle life to 1313 cycles---a \textbf{63\% improvement} over room temperature. This substantial gain is explained by Arrhenius-type aging kinetics: lower temperatures exponentially reduce both calendar and cycle aging rates. In contrast, high temperature at 35$^\circ$C shows negligible effect, as accelerated aging is offset by improved efficiency. This finding establishes \textbf{temperature as the dominant factor} in long-term battery health, far outweighing usage intensity differences.
+
+\textbf{Implication.} Light and Heavy User profiles yield nearly identical cycle lives, confirming that thermal management is more effective for extending battery lifespan than constraining power-intensive activities.
+
+\begin{figure}[H] 
 \centering
-\includegraphics[width=12cm]{figures/Analysis_CycleLife.png}
-\caption{Impact of discharge scenarios on battery cycle life.} 
+\includegraphics[width=11cm]{figures/Analysis_CycleLife.png}
+\caption{Impact of usage patterns and temperature on battery cycle life.} 
 \label{fig:cycle_life}
 \end{figure}
 
