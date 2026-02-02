@@ -199,7 +199,7 @@ class MarkovScenarioModel:
             'Reading_Dark': 300,       # 5分钟 - 不太爱阅读
             'Social_Browsing': 1200,   # 20分钟 - 社交时间长
             'Video_Streaming': 2700,   # 45分钟 - 视频时间长
-            'Gaming_Heavy': 3600,      # 60分钟 - 游戏时间很长
+            'Gaming_Heavy': 4800,      # 80分钟 - 游戏时间很长
             'Navigation_Outdoor': 1800,# 30分钟
             'Call_Active': 600,        # 10分钟
             'Video_WeakSignal': 900    # 15分钟

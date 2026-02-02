@@ -5,7 +5,7 @@ class LiIonBattery:
                  C_nom_mAh=5000.0, 
                  R_ref=0.05, 
                  m_Cp=70.0, 
-                 hA=0.05, 
+                 hA=0.22, 
                  T_env=298.15):
         """
         初始化锂离子电池物理参数
@@ -34,6 +34,13 @@ class LiIonBattery:
         self.E_a_cal = 22400.0
         self.beta_cyc = 5e-5
         self.E_a_cyc = 30.0
+        
+        # --- 温度相关库仑效率参数 ---
+        # η(T) = { 1 - α_e(T_ref - T), if T < T_ref
+        #          1,                   if T >= T_ref }
+        # α_e ≈ 0.015 K^-1，表示每10K温度下降约15%的容量减少
+        self.alpha_eta = 0.015  # K^-1
+        self.T_ref_eta = 298.15  # K (25°C)
 
     def get_ocv(self, soc):
         """
@@ -124,18 +131,80 @@ class LiIonBattery:
         
         # 综合内阻
         return self.R_ref * R_temp_factor * R_soc_factor
+    
+    def get_coulombic_efficiency(self, T):
+        """
+        计算温度相关的库仑效率 η(T)
+        
+        低温下由于极化增加，导致充放电效率下降。
+        
+        公式:
+        η(T) = { 1 - α_e(T_ref - T), if T < T_ref
+                 1,                   if T >= T_ref }
+        
+        Parameters:
+        -----------
+        T : float
+            电池温度 (K)
+            
+        Returns:
+        --------
+        eta : float
+            库仑效率 (0 < η <= 1)
+        """
+        if T < self.T_ref_eta:
+            eta = 1.0 - self.alpha_eta * (self.T_ref_eta - T)
+            return max(eta, 0.01)  # 限制最小效率为 1%
+        else:
+            return 1.0
 
     def compute_derivatives(self, t, state, P_load):
-        # ... (保持原有的微分方程逻辑不变) ...
+        """
+        计算状态变量的时间导数
+        
+        热模型说明:
+        ----------
+        总产热 = 电池内阻产热 + 其他组件产热
+        Q_gen = I²R_int + η_th * P_other
+        
+        其中:
+        - I²R_int: 电池内阻的焦耳热
+        - η_th ≈ 0.9: 热转换效率（90%的电力转化为热量）
+        - P_other: 其他组件（SoC、屏幕等）的功耗
+        
+        物理依据:
+        数字电路中，大部分电能最终通过开关损耗和电阻发热转化为热量。
+        """
         soc, T_bat, soh = state
         R_now = self.get_internal_resistance(soc, T_bat)
         V_oc = self.get_ocv(soc)
         delta = V_oc**2 - 4 * R_now * P_load
 
         I_now = (V_oc - np.sqrt(delta)) / (2 * R_now)
-        V_term = V_oc - I_now * R_now  
-        dSOC_dt = -I_now / (self.C_nom_As * soh)
-        Q_gen = (I_now**2) * R_now
+        V_term = V_oc - I_now * R_now
+        
+        # 应用温度相关的库仑效率
+        eta_T = self.get_coulombic_efficiency(T_bat)
+        # 有效容量 = 标称容量 × SOH × η(T)
+        C_eff = self.C_nom_As * soh * eta_T
+        dSOC_dt = -I_now / C_eff
+        
+        # ===== 改进的热模型 =====
+        # 电池内阻的焦耳热
+        Q_battery = (I_now**2) * R_now
+        
+        # 其他组件产热 (SoC、屏幕、网络等)
+        # P_battery = V_term * I_now (电池输出功率)
+        # P_other = P_load - 电池内部损耗 ≈ P_load (近似)
+        # 实际上，从电池角度看，所有消耗的功率最终都转化为热量
+        eta_thermal = 0.9  # 热转换效率 90%
+        P_other = P_load - Q_battery  # 非内阻损耗的功率
+        Q_components = eta_thermal * P_other
+        
+        # 总产热
+        Q_gen = Q_battery + Q_components
+        
+        # 散热
         Q_diss = self.hA * (T_bat - self.T_env)
         dT_dt = (Q_gen - Q_diss) / self.m_Cp
         

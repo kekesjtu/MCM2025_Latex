@@ -241,6 +241,9 @@ def fig2_tte_comparison_and_drivers():
     plt.savefig(f"{OUTPUT_DIR}/Fig2_TTE_Drivers.png", dpi=300, bbox_inches='tight')
     plt.close()
     
+    gain_signal = (tte_by_signal[-1] - tte_by_signal[0]) / tte_by_signal[0] * 100
+    gain_brightness = (tte_by_brightness[0] - tte_by_brightness[-1]) / tte_by_brightness[-1] * 100
+    
     print(f"  → Fig2 saved: {len(all_scenarios)} scenarios analyzed")
     print(f"     TTEs: {[f'{t:.1f}h' for t in ttes]}")
     print(f"     Signal gain: +{gain_signal:.1f}%, Brightness gain: +{gain_brightness:.1f}%")

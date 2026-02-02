@@ -168,6 +168,11 @@ def run_simulation(scenario_name, t_env=298.15, soh=1.0,
             history['power'].append(P_now)
             
         if not success or new_state[0] <= 0.0:
+            history['time_h'].append(curr_time / 3600.0)
+            history['soc'].append(state[0])
+            history['voltage'].append(V_term)
+            history['temp_c'].append(state[1] - 273.15)
+            history['power'].append(P_now)
             break
             
         state = new_state
@@ -181,7 +186,8 @@ def run_simulation(scenario_name, t_env=298.15, soh=1.0,
 # ==========================================
 
 def run_simulation_markov(t_env=298.15, soh=1.0, max_hours=24, 
-                          use_time_varying=True, seed=None, start_hour=8):
+                          use_time_varying=True, seed=None, start_hour=8,
+                          user_type='default'):
     """
     基于马尔可夫链状态转移的仿真
     
@@ -201,6 +207,11 @@ def run_simulation_markov(t_env=298.15, soh=1.0, max_hours=24,
         随机种子
     start_hour : int
         仿真开始的小时 (0-23)
+    user_type : str
+        用户类型: 'default', 'heavy', 'light'
+        - 'default': 默认用户行为
+        - 'heavy': 重度用户（高频游戏、视频、社交）
+        - 'light': 轻度用户（多待机、阅读）
         
     Returns:
     --------
@@ -214,11 +225,27 @@ def run_simulation_markov(t_env=298.15, soh=1.0, max_hours=24,
     battery = LiIonBattery(T_env=t_env)
     state = np.array([1.0, t_env, soh])
     
-    # 初始化马尔可夫模型
-    if use_time_varying:
-        markov = TimeVaryingMarkovModel()
+    # 初始化马尔可夫模型 - 根据用户类型选择配置
+    if user_type == 'heavy':
+        transition_matrix = MarkovScenarioModel.get_heavy_user_matrix()
+        state_durations = MarkovScenarioModel.get_heavy_user_durations()
+    elif user_type == 'light':
+        transition_matrix = MarkovScenarioModel.get_light_user_matrix()
+        state_durations = MarkovScenarioModel.get_light_user_durations()
     else:
-        markov = MarkovScenarioModel()
+        transition_matrix = None
+        state_durations = None
+    
+    if use_time_varying:
+        markov = TimeVaryingMarkovModel(
+            transition_matrix=transition_matrix,
+            state_durations=state_durations
+        )
+    else:
+        markov = MarkovScenarioModel(
+            transition_matrix=transition_matrix,
+            state_durations=state_durations
+        )
     markov.initialize('Idle', seed=seed)
     
     dt = 1.0  # 1秒精度
