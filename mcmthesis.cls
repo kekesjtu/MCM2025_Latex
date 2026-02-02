@@ -192,7 +192,7 @@
     \@keywords\par
   }
 \fi
-\newcommand{\headset}{{2025}\\MCM/ICM\\Summary Sheet}
+\newcommand{\headset}{{2026}\\MCM/ICM\\Summary Sheet}
 \newcommand{\problem}[1]{\mcmsetup{problem = #1}}
 \def\makesheet{%
   \pagestyle{empty}%

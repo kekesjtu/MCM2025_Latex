@@ -198,15 +198,13 @@ def estimate_cycle_life_markov(temp_c, user_type='default'):
 
 def analyze_aging_factors():
     """
-    分析6种场景对电池循环寿命的影响:
+    分析4种场景对电池循环寿命的影响:
     1. 持续游戏 (25°C)
     2. 持续轻度使用 (25°C) 
     3. 长期低温使用 (-10°C)
     4. 长期高温使用 (35°C)
-    5. 轻度用户动态使用 (25°C)
-    6. 重度用户动态使用 (25°C)
     """
-    print("Running Analysis 2: Cycle Life Predictions (6 Scenarios)...")
+    print("Running Analysis 2: Cycle Life Predictions (4 Scenarios)...")
     
     # 获取Gaming和Reading场景的功率
     power_model = AdvancedPowerModel()
@@ -217,20 +215,16 @@ def analyze_aging_factors():
     
     print(f"  Gaming Power: {gaming_power:.2f}W, Reading Power: {reading_power:.2f}W")
     
-    # 6种场景配置
+    # 4种场景配置
     scenarios = [
         # 场景1: 持续游戏
-        {'name': 'Gaming\n(25°C)', 'type': 'constant', 'temp': 25, 'power': gaming_power, 'color': '#e74c3c'},
+        {'name': 'Gaming\n(25°C)', 'temp': 25, 'power': gaming_power, 'color': '#e74c3c'},
         # 场景2: 持续轻度使用
-        {'name': 'Reading\n(25°C)', 'type': 'constant', 'temp': 25, 'power': reading_power, 'color': '#2ecc71'},
+        {'name': 'Reading\n(25°C)', 'temp': 25, 'power': reading_power, 'color': '#2ecc71'},
         # 场景3: 低温使用 (轻度功耗)
-        {'name': 'Low Temp\n(-10°C)', 'type': 'constant', 'temp': -10, 'power': 2.5, 'color': '#3498db'},
+        {'name': 'Low Temp\n(-10°C)', 'temp': -10, 'power': 2.5, 'color': '#3498db'},
         # 场景4: 高温使用 (轻度功耗)
-        {'name': 'High Temp\n(35°C)', 'type': 'constant', 'temp': 35, 'power': 2.5, 'color': '#e67e22'},
-        # 场景5: 轻度用户动态
-        {'name': 'Light User\n(Dynamic)', 'type': 'markov', 'temp': 25, 'user': 'light', 'color': '#27ae60'},
-        # 场景6: 重度用户动态
-        {'name': 'Heavy User\n(Dynamic)', 'type': 'markov', 'temp': 25, 'user': 'heavy', 'color': '#c0392b'},
+        {'name': 'High Temp\n(35°C)', 'temp': 35, 'power': 2.5, 'color': '#e67e22'},
     ]
     
     names = []
@@ -238,19 +232,15 @@ def analyze_aging_factors():
     colors = []
     
     for case in scenarios:
-        if case['type'] == 'constant':
-            cycles = estimate_cycle_life(case['temp'], case['power'])
-        else:  # markov
-            cycles = estimate_cycle_life_markov(case['temp'], case['user'])
-        
+        cycles = estimate_cycle_life(case['temp'], case['power'])
         names.append(case['name'])
         cycles_list.append(cycles)
         colors.append(case['color'])
         print(f"  -> {case['name'].replace(chr(10), ' '):<25} : Est. {int(cycles)} cycles")
     
     # 绘图
-    plt.figure(figsize=(12, 6))
-    bars = plt.bar(names, cycles_list, color=colors, alpha=0.85, width=0.65, edgecolor='black', linewidth=0.8)
+    plt.figure(figsize=(10, 6))
+    bars = plt.bar(names, cycles_list, color=colors, alpha=0.85, width=0.6, edgecolor='black', linewidth=0.8)
     
     plt.ylabel('Estimated Cycles (to 80% SOH)', fontsize=12)
     plt.xlabel('Usage Scenario', fontsize=12)
@@ -265,11 +255,9 @@ def analyze_aging_factors():
     
     # 添加分组标注
     plt.axvline(x=1.5, color='gray', linestyle=':', alpha=0.5)
-    plt.axvline(x=3.5, color='gray', linestyle=':', alpha=0.5)
     
-    plt.text(0.5, max(cycles_list)*0.95, 'Constant Load', ha='center', fontsize=9, style='italic', alpha=0.7)
+    plt.text(0.5, max(cycles_list)*0.95, 'Usage Pattern', ha='center', fontsize=9, style='italic', alpha=0.7)
     plt.text(2.5, max(cycles_list)*0.95, 'Temperature Effect', ha='center', fontsize=9, style='italic', alpha=0.7)
-    plt.text(4.5, max(cycles_list)*0.95, 'Dynamic Profile', ha='center', fontsize=9, style='italic', alpha=0.7)
     
     plt.tight_layout()
     plt.savefig(f"{OUTPUT_DIR}/Analysis_CycleLife.png", dpi=300)
