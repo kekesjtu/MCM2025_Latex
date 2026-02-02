@@ -190,7 +190,7 @@ def estimate_cycle_life_markov(temp_c, user_type='default'):
     
     soh_end = state[2]
     loss_discharge = soh_start - soh_end
-    loss_per_cycle = loss_discharge + 1e-7
+    loss_per_cycle = loss_discharge * 2
     
     if loss_per_cycle <= 0: return 9999
     return 0.2 / loss_per_cycle

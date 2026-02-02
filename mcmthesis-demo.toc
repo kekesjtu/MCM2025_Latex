@@ -50,5 +50,5 @@
 \contentsline {subsection}{\numberline {10.2}Weaknesses}{24}{subsection.10.2}%
 \contentsline {section}{Reference}{26}{section*.1}%
 \contentsline {section}{Appendices}{27}{section*.2}%
-\contentsline {section}{Appendix \numberline {A}First appendix}{27}{appendix.1.A}%
-\contentsline {section}{Appendix \numberline {B}Second appendix}{27}{appendix.1.B}%
+\contentsline {section}{Appendix \numberline {A}First appendix}{27}{appendix.a.A}%
+\contentsline {section}{Appendix \numberline {B}Second appendix}{27}{appendix.a.B}%

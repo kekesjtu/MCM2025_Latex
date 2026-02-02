@@ -29,11 +29,12 @@ class LiIonBattery:
         self.T_ref_R = 298.15         # K (25°C)
 
         # --- 老化参数 (SOH) ---
+        self.T_ref_SOH = 298.15       # K (25°C)
         self.R_gas = 8.314
-        self.alpha_cal = 1.5e-3 / 3600.0
+        self.alpha_cal = 1.5e-10
         self.E_a_cal = 22400.0
-        self.beta_cyc = 5e-5
-        self.E_a_cyc = 30.0
+        self.beta_cyc = 3e-5
+        self.E_a_cyc = 30000.0
         
         # --- 温度相关库仑效率参数 ---
         # η(T) = { 1 - α_e(T_ref - T), if T < T_ref
@@ -208,8 +209,8 @@ class LiIonBattery:
         Q_diss = self.hA * (T_bat - self.T_env)
         dT_dt = (Q_gen - Q_diss) / self.m_Cp
         
-        term_cal = self.alpha_cal * np.exp(-self.E_a_cal / (self.R_gas * T_bat))
-        term_cyc = self.beta_cyc * (np.abs(I_now)/3600.0) * np.exp(-self.E_a_cyc / (self.R_gas * T_bat))
+        term_cal = self.alpha_cal * np.exp(-self.E_a_cal / self.R_gas * (1/T_bat - 1/self.T_ref_SOH))
+        term_cyc = self.beta_cyc * (np.abs(I_now)/3600.0) * np.exp(-self.E_a_cyc / self.R_gas  * (1/T_bat - 1/self.T_ref_SOH))
         dSOH_dt = -(term_cal + term_cyc)
         
         if delta < 0:

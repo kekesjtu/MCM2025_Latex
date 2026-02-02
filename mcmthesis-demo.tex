@@ -352,7 +352,7 @@ where $C_{\text{nom}}$ is the nominal (factory-rated) capacity. This implies tha
 \end{equation}
 Therefore, the rate of SOH degradation is directly proportional to the rate of capacity loss. Converting the Wang model to a continuous-time differential form and incorporating both calendar and cycle aging mechanisms, we obtain:
 \begin{equation} \label{eq:soh_dynamics}
-\frac{dSOH}{dt} = - \left( \alpha_{cal} \cdot e^{\frac{-E_{a,cal}}{R \cdot T(t)}} \cdot e^{b \cdot SOC(t)}  +  \beta_{cyc} \cdot e^{\frac{-E_{a,cyc}}{R \cdot T(t)}} \cdot |I(t)|^{\gamma}  \right)
+\frac{dSOH}{dt} = - \left( \alpha_{cal} \cdot e^{\frac{-E_{a,cal}}{R} (\frac{1}{T}-\frac{1}{T_{ref}})} \cdot e^{b \cdot SOC(t)}  +  \beta_{cyc} \cdot e^{\frac{-E_{a,cyc}}{R}(\frac{1}{T}-\frac{1}{T_{ref}})} \cdot |I(t)|^{\gamma}  \right)
 \end{equation}
 The first term captures calendar aging (time-dependent degradation at rest), while the second term captures cycle aging (current-dependent degradation during operation).
 
@@ -360,9 +360,9 @@ The first term captures calendar aging (time-dependent degradation at rest), whi
 
 \textbf{Power-Law Factor $\gamma$.} The exponent $\gamma \approx 0.5$ (square-root relationship) indicates SEI layer growth is primarily diffusion-controlled. As the SEI film thickens, lithium-ion penetration becomes increasingly difficult, causing the aging rate to decelerate over time. This sublinear damage accumulation is characteristic of capacity fade dominated by SEI growth.
 
-\textbf{Activation Energy $E_a$.} For smartphone LCO/NMC batteries, we adopt $E_{a,cal} = 22.4$ kJ/mol for calendar aging and $E_{a,cyc} = 30.0$ kJ/mol for cycle aging. These Arrhenius-type dependencies imply that for every 10$^\circ$C temperature increase, the aging rate increases by approximately $1.3\times$ to $2\times$---consistent with the observation that batteries degrade faster in summer.
+\textbf{Activation Energy $E_a$.} For smartphone LCO/NMC batteries, we adopt $E_{a,cal} = 22.4$ kJ/mol for calendar aging and $E_{a,cyc} = 30.0$ kJ/mol for cycle aging. These Arrhenius-type dependencies imply that for every 10$^\circ$C temperature increase, the aging rate increases by approximately $1.3\times$ to $2\times$, which consistent with the observation that batteries degrade faster in summer.
 
-\textbf{Rate Constants.} The pre-exponential factors are calibrated using industry specifications: a typical smartphone battery reaches 80\% SOH after 500--800 complete cycles. The resulting values are $\alpha_{cal} = 4.17 \times 10^{-7}$ s$^{-1}$ and $\beta_{cyc} = 5.0 \times 10^{-5}$ Ah$^{-1}$.
+\textbf{Rate Constants.} The pre-exponential factors are calibrated using industry specifications: a typical smartphone battery reaches 80\% SOH after 500--800 complete cycles. Since we only consider the discharging part, we assume that the degradation on charging is the same as the degradation on discharing for each cycle. The resulting parameter values are $\alpha_{cal} = 1.5 \times 10^{-10}$ s$^{-1}$ and $\beta_{cyc} = 3.0 \times 10^{-5}$ s$^{-1}$.
 
 \textbf{Calendar Aging Term.} The factor $e^{b \cdot SOC(t)}$ models SOC-dependent acceleration: at elevated SOC, the cathode operates at higher oxidation potentials, promoting parasitic reactions with the electrolyte. This explains manufacturer recommendations to store batteries at 50\% charge rather than fully charged.
 
